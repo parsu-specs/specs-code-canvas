@@ -268,7 +268,7 @@ export default function ProfileView({
             <Button variant="secondary" onClick={() => setSubmissionToCancel(null)}>
               Keep submission
             </Button>
-            <Button variant="danger" onClick={() => void cancelReview(submissionToCancel)}>
+            <Button variant="destructive" onClick={() => void cancelReview(submissionToCancel)}>
               Cancel submission
             </Button>
           </div>
@@ -381,7 +381,7 @@ export default function ProfileView({
           >
             {confirmationModal}
             <label>
-              <span className="mb-2 block text-sm font-black">Full name</span>
+              <span className="mb-2 block text-xs font-black">NAME</span>
               <Input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -432,7 +432,7 @@ export default function ProfileView({
       {isSelf && reviewSubmissions.length > 0 && (
         <section
           aria-label="Projects under review"
-          className="mt-8 rounded-2xl border-[3px] border-outline bg-surface p-4 sm:p-5"
+          className="mt-8 rounded-2xl border-2 border-outline bg-surface p-4 sm:p-5"
         >
           <div className="mb-4">
             <p className="text-xs font-black uppercase text-primary">Pending approval / review</p>

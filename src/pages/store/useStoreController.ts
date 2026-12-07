@@ -4,6 +4,7 @@ import {
   VOTE_RATE_LIMIT_ENABLED,
 } from "../../utils/debouncedVotes";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { canSubmitProjects, MEMBERSHIP_REQUIRED } from "../../data/accountRoles";
 import { GameController, GraduationCap, Palette, SquaresFour, Wrench } from "@phosphor-icons/react";
 import { useAuth } from "../../auth/authContext";
@@ -110,15 +111,13 @@ const copyForView: Partial<Record<StoreView, { title?: string; description?: str
     title: "Leaderboard",
     description: "Celebrate the community's top developers and projects.",
   },
-  settings: {
-    title: "Settings",
-    description: "Sounds and demo data live on this device.",
-  },
 };
 
 // Keep shared state mounted while navigating between store pages.
 export default function useStoreController() {
   const { user, signout, profile: myProfile, refreshProfile } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [apps, setApps] = useState<AppItem[]>([]);
   const [appsLoading, setAppsLoading] = useState(true);
   const [appsError, setAppsError] = useState<string | null>(null);
@@ -168,9 +167,8 @@ export default function useStoreController() {
   const [category, setCategory] = useState<CategoryFilter>("All");
   const canSubmitProject = canSubmitProjects(myProfile);
   const [showForm, setShowForm] = useState(false);
-  const [projectStage, setProjectStage] = useState<import("../../data/types").ProjectStage | "">(
-    "",
-  );
+  const [projectStage, setProjectStage] =
+    useState<import("../../data/types").ProjectStage>("Concept");
   const [projectVersion, setProjectVersion] = useState("");
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
@@ -198,7 +196,7 @@ export default function useStoreController() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const initial = parsePath(window.location.pathname);
+  const initial = parsePath(location.pathname);
   const [view, setView] = useState<StoreView>(initial.view);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(initial.profileId);
   const [selectedProfileName, setSelectedProfileName] = useState<string | null>(
@@ -213,7 +211,7 @@ export default function useStoreController() {
       canonical !== window.location.pathname.replace(/\/$/, "") ||
       canonical !== window.location.pathname
     ) {
-      window.history.replaceState({}, "", canonical);
+      navigate(canonical, { replace: true });
     }
   }, []);
 
@@ -258,16 +256,14 @@ export default function useStoreController() {
   const [boardTab, setBoardTab] = useState<"developers" | "projects">("developers");
 
   useEffect(() => {
-    const onPopState = () => {
-      const parsed = parsePath(window.location.pathname);
-      setView(parsed.view);
-      setSelectedProfileId(parsed.profileId);
-      setSelectedProfileName(parsed.profileName ?? null);
-      setSelectedAppId(parsed.appId);
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+    const parsed = parsePath(location.pathname);
+    setView(parsed.view);
+    setSelectedProfileId(parsed.profileId);
+    setSelectedProfileName(parsed.profileName ?? null);
+    setSelectedAppId(parsed.appId);
+    const routeState = location.state as { edit?: boolean } | null;
+    setProjectEdit(Boolean(routeState?.edit));
+  }, [location.pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -562,10 +558,7 @@ export default function useStoreController() {
   };
 
   const goPasswordSettings = () => {
-    window.history.pushState({}, "", ROUTES.settings);
-    setView("settings");
-    setSelectedProfileId(null);
-    setSelectedAppId(null);
+    navigate(ROUTES.settings);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -1026,16 +1019,12 @@ export default function useStoreController() {
   ]);
 
   const openFeeds = useCallback(() => {
-    window.history.pushState({}, "", ROUTES.feeds);
-    setView("feeds");
-    setSelectedProfileId(null);
-    setSelectedAppId(null);
-    setProjectEdit(false);
+    navigate(ROUTES.feeds);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [navigate]);
 
   const handleSignOut = async () => {
-    window.history.replaceState({}, "", ROUTES.home);
+    navigate(ROUTES.home, { replace: true });
     await signout();
   };
   const [confirmSignOut, setConfirmSignOut] = useState(false);
@@ -1081,10 +1070,7 @@ export default function useStoreController() {
     nextView: Exclude<StoreView, "profile" | "project">,
   ) => {
     event.preventDefault();
-    window.history.pushState({}, "", routeForView[nextView]);
-    setView(nextView);
-    setSelectedProfileId(null);
-    setSelectedAppId(null);
+    navigate(routeForView[nextView]);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const openProfile = useCallback(
@@ -1094,11 +1080,7 @@ export default function useStoreController() {
         profilesLookup.get(`name:${profileId.trim().toLowerCase()}`);
       const path =
         profileId === "__me__" ? ROUTES.profile : developerProfilePath(profile?.name ?? profileId);
-      window.history.pushState({}, "", path);
-      setSelectedProfileId(profile?.id ?? profileId);
-      setSelectedProfileName(null);
-      setSelectedAppId(null);
-      setView("profile");
+      navigate(path);
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [profilesLookup],
@@ -1108,40 +1090,33 @@ export default function useStoreController() {
       e?.preventDefault();
       if (!user) return;
       setAccountMenuOpen(false);
-      window.history.pushState({}, "", ROUTES.profile);
-      setSelectedProfileId(user.id);
-      setSelectedProfileName(null);
-      setView("profile");
+      navigate(ROUTES.profile);
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [user],
   );
   const openAppFromProfile = useCallback((appId: string) => {
-    window.history.pushState({}, "", appDetailsPath(appId));
-    setView("project");
-    setSelectedProfileId(null);
-    setSelectedAppId(appId);
-    setProjectEdit(false);
+    navigate(appDetailsPath(appId));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
   const openApp = useCallback((appId: string, edit = false) => {
-    window.history.pushState({}, "", appDetailsPath(appId));
-    setView("project");
-    setSelectedProfileId(null);
-    setSelectedAppId(appId);
-    setProjectEdit(edit);
+    navigate(appDetailsPath(appId), { state: { edit } });
     // Finish the route reset before the loaded editor performs its own scroll.
     window.scrollTo({ top: 0, behavior: edit ? "instant" : "smooth" });
   }, []);
+  const goBack = useCallback(
+    (fallback: string) => {
+      if (location.key !== "default") navigate(-1);
+      else navigate(fallback, { replace: true });
+    },
+    [location.key, navigate],
+  );
+
   const navClass = (item: Exclude<StoreView, "profile" | "project">) =>
-    `flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 py-0 text-center text-[10px] font-black leading-tight max-lg:[&>svg]:size-4 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left lg:text-base ${view === item ? "border-outline bg-secondary text-foreground shadow-[2px_2px_0_var(--color-outline)]" : "border-transparent shadow-[2px_2px_0_transparent] hover:bg-surface/15"}`;
+    `flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 py-0 text-center text-[10px] font-black leading-tight max-lg:[&>svg]:size-4 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left lg:text-base ${view === item ? "border-outline bg-secondary text-foreground shadow-(--shadow-toon-control)" : "border-transparent shadow-none hover:bg-surface/15"}`;
 
   const goPath = (path: string, nextView: StoreView) => {
-    window.history.pushState({}, "", path);
-    setView(nextView);
-    setSelectedProfileId(null);
-    setSelectedAppId(null);
-    setProjectEdit(false);
+    navigate(path);
     window.scrollTo({ top: 0 });
   };
 
@@ -1377,7 +1352,7 @@ export default function useStoreController() {
     submissionVersion.current += 1;
     repositoryRequest.current?.abort();
     repositoryRequest.current = null;
-    setProjectStage("");
+    setProjectStage("Concept");
     setProjectVersion("");
     setTitle("");
     setDesc("");
@@ -1613,6 +1588,7 @@ export default function useStoreController() {
     notificationsOpen,
     openApp,
     openAppFromProfile,
+    goBack,
     openFeeds,
     openMyProfile,
     openProfile,

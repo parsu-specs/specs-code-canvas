@@ -4,6 +4,7 @@ import { accountRole } from "../data/accountRoles";
 import { HalloweenDecorations } from "../experiments/halloweenTheme";
 import { createPortal } from "react-dom";
 import { Suspense, useMemo, useRef, useState } from "react";
+
 import { lazyPage } from "../utils/lazyPage";
 import { StoreContentSkeleton } from "../components/Skeleton";
 import {
@@ -21,16 +22,18 @@ import {
 import Brand from "../components/Brand";
 import AppearanceControl from "../components/AppearanceControl";
 import ErrorBoundary from "../components/ErrorBoundary";
+
 import NotificationBell from "../components/NotificationBell";
 import Avatar from "../components/Avatar";
 import TrophyMark from "../components/TrophyMark";
 import Modal from "../components/Modal";
 import Popover from "../components/Popover";
-import { Button, ButtonLink } from "../components/Button";
-import { ROUTES, navigateInternalLink } from "./routes";
+import { Button, RouterButtonLink } from "../components/Button";
+import { ROUTES } from "./routes";
 import useStoreController from "./store/useStoreController";
 import ProjectSubmissionPrompt from "./store/ProjectSubmissionPrompt";
 import DiscoverPage from "./store/DiscoverPage";
+import LeaderboardScoringInfo from "./store/LeaderboardScoringInfo";
 const DevelopersPage = lazyPage(() => import("./store/DevelopersPage"));
 const FeedsPage = lazyPage(() => import("./store/FeedsPage"));
 const LeaderboardPage = lazyPage(() => import("./store/LeaderboardPage"));
@@ -40,6 +43,7 @@ const SettingsPage = lazyPage(() => import("./store/SettingsPage"));
 
 export default function Store() {
   const store = useStoreController();
+
   const {
     accountMenuOpen,
     changeNotificationsOpen,
@@ -114,51 +118,51 @@ export default function Store() {
           className="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4.5rem+var(--app-bottom-inset))] grid-cols-4 gap-1 border-t-2 border-outline bg-brand-surface p-2 pb-[calc(0.5rem+var(--app-bottom-inset))] sm:gap-2 lg:static lg:mt-12 lg:flex lg:h-auto lg:shrink-0 lg:flex-col lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 lg:pr-1 max-w-full"
           aria-label="Main navigation"
         >
-          <ButtonLink
+          <RouterButtonLink
             variant="plain"
-            href={ROUTES.feeds}
-            onClick={(event) => goTab(event, "feeds")}
+            to={ROUTES.feeds}
+
             className={`${navClass("feeds")} lg:order-3`}
           >
             <Newspaper size={22} weight="duotone" />
             <span>Feeds</span>
-          </ButtonLink>
-          <ButtonLink
+          </RouterButtonLink>
+          <RouterButtonLink
             variant="plain"
-            href={ROUTES.discover}
-            onClick={(event) => goTab(event, "discover")}
+            to={ROUTES.discover}
+
             className={`${navClass("discover")} lg:order-1`}
           >
             <MagnifyingGlass size={21} weight="duotone" />
             Discover
-          </ButtonLink>
-          <ButtonLink
+          </RouterButtonLink>
+          <RouterButtonLink
             variant="plain"
-            href={ROUTES.developers}
-            onClick={(event) => goTab(event, "developers")}
+            to={ROUTES.developers}
+
             className={`${navClass("developers")} lg:order-2`}
           >
             <UsersThree size={22} weight="duotone" />
             Developers
-          </ButtonLink>
-          <ButtonLink
+          </RouterButtonLink>
+          <RouterButtonLink
             variant="plain"
-            href={ROUTES.leaderboard}
-            onClick={(event) => goTab(event, "leaderboard")}
+            to={ROUTES.leaderboard}
+
             className={`${navClass("leaderboard")} lg:order-4`}
           >
             <Trophy size={22} weight="duotone" />
             Leaderboard
-          </ButtonLink>
-          <ButtonLink
+          </RouterButtonLink>
+          <RouterButtonLink
             variant="plain"
-            href={ROUTES.settings}
-            onClick={(event) => goTab(event, "settings")}
+            to={ROUTES.settings}
+
             className={`${navClass("settings")} hidden lg:flex lg:order-6`}
           >
-            <Gear size={22} weight="duotone" />
+            <Gear size={20} weight="duotone" />
             Settings
-          </ButtonLink>
+          </RouterButtonLink>
         </nav>
         <div className="hidden shrink-0 pt-6 lg:mt-auto lg:block">
           {view === "discover" && user && store.canSubmitProject && !promptDismissed && (
@@ -174,22 +178,20 @@ export default function Store() {
             aria-label="Website"
             className="border-t-2 border-dashed border-brand-foreground/25 pt-4"
           >
-            <ButtonLink
+            <RouterButtonLink
               variant="plain"
-              href={ROUTES.about}
-              onClick={navigateInternalLink}
-              className="flex w-full items-center justify-between rounded-2xl px-4 py-2 text-sm hover:bg-surface/15"
+              to={ROUTES.about}
+              className="flex w-full items-center justify-between rounded-xl px-4 py-2 text-sm hover:bg-surface/15"
             >
               <span>About</span> <Info size={20} weight="duotone" aria-hidden="true" />
-            </ButtonLink>
-            <ButtonLink
+            </RouterButtonLink>
+            <RouterButtonLink
               variant="plain"
-              href={ROUTES.home}
-              onClick={navigateInternalLink}
-              className="flex w-full items-center justify-between rounded-2xl px-4 py-2 text-sm hover:bg-surface/15"
+              to={ROUTES.home}
+              className="flex w-full items-center justify-between rounded-xl px-4 py-2 text-sm hover:bg-surface/15"
             >
               <span>Home</span> <House size={20} weight="duotone" aria-hidden="true" />
-            </ButtonLink>
+            </RouterButtonLink>
           </nav>
         </div>
         <HalloweenDecorations placement="sidebar" />
@@ -389,7 +391,7 @@ export default function Store() {
                   <Button
                     type="button"
                     variant="secondary"
-                    size="compact-icon"
+                    size="small"
                     aria-label="Open profile and site menu"
                     title={myProfile?.name ?? "Account"}
                     aria-haspopup="dialog"
@@ -399,26 +401,26 @@ export default function Store() {
                       setNotificationsOpen(false);
                       setAccountMenuOpen((open) => !open);
                     }}
-                    className="shrink-0 [&>span:last-child]:p-0 md:[&>span:last-child]:p-1"
+                    className="size-9 min-w-0 shrink-0 overflow-hidden rounded-full! p-0! md:size-auto md:pl-2! md:pr-3!"
                   >
-                    <span className="flex min-w-0 items-center gap-0 md:gap-2">
+                    <span className="flex min-w-0 max-w-full items-center gap-0 md:gap-2">
                       {myProfile ? (
                         <Avatar
                           name={myProfile.name}
                           color={myProfile.color}
                           imageUrl={myProfile.imageUrl}
                           size="sm"
-                          className="h-7! w-7! rounded-full border-0! scale-102 text-xs! text-foreground md:h-5! md:w-5! md:rounded-[10px]! md:text-[10px]!"
+                          className="scale-110 md:rounded-2xl! border-0! text-xs! text-foreground md:h-5! md:w-5! md:text-[10px]!"
                         />
                       ) : (
                         <span
                           aria-hidden="true"
-                          className="grid h-7 w-7 shrink-0 place-items-center rounded-full md:h-5 md:w-5 md:rounded-[10px]"
+                          className="grid h-full w-full shrink-0 place-items-center rounded-full md:h-5 md:w-5 md:rounded-[10px]"
                         >
                           <UserIcon size={20} weight="duotone" />
                         </span>
                       )}
-                      <span className="hidden max-w-32 truncate pr-1 text-xs font-black md:block">
+                      <span className="hidden min-w-0 max-w-24 truncate pr-1 text-xs font-black md:block lg:max-w-40 xl:max-w-52">
                         {myProfile?.name ?? "Account"}
                       </span>
                     </span>
@@ -468,28 +470,22 @@ export default function Store() {
                   </Button>
                 </div>
                 <div className="space-y-1 border-t-2 border-dashed border-outline/15 pt-2 lg:hidden">
-                  <ButtonLink
+                  <RouterButtonLink
                     variant="plain"
-                    href={ROUTES.about}
-                    onClick={(event) => {
-                      setAccountMenuOpen(false);
-                      navigateInternalLink(event);
-                    }}
+                    to={ROUTES.about}
+                    onClick={() => setAccountMenuOpen(false)}
                     className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-background"
                   >
                     <span>About</span> <Info size={20} weight="duotone" aria-hidden="true" />
-                  </ButtonLink>
-                  <ButtonLink
+                  </RouterButtonLink>
+                  <RouterButtonLink
                     variant="plain"
-                    href={ROUTES.home}
-                    onClick={(event) => {
-                      setAccountMenuOpen(false);
-                      navigateInternalLink(event);
-                    }}
+                    to={ROUTES.home}
+                    onClick={() => setAccountMenuOpen(false)}
                     className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-background"
                   >
                     <span>Home</span> <House size={20} weight="duotone" aria-hidden="true" />
-                  </ButtonLink>
+                  </RouterButtonLink>
                 </div>
                 <div className="border-t-2 border-dashed border-outline/15 pt-2">
                   <Button
@@ -514,7 +510,12 @@ export default function Store() {
             <header id="discover" className="mx-auto max-w-6xl scroll-mt-5">
               <div className="min-w-0 flex flex-wrap items-center justify-between gap-3 max-w-full">
                 <div className="flex-1">
-                  {pageTitle && <h1 className="text-2xl font-black sm:text-3xl">{pageTitle}</h1>}
+                  {pageTitle && (
+                    <div className="flex items-center gap-2">
+                      <h1 className="text-2xl font-black sm:text-3xl">{pageTitle}</h1>
+                      {view === "leaderboard" && <LeaderboardScoringInfo />}
+                    </div>
+                  )}
                   {pageDescription && (
                     <p className="mt-2 hidden max-w-2xl text-muted sm:block">{pageDescription}</p>
                   )}

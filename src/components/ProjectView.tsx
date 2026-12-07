@@ -18,6 +18,7 @@ import {
   ChatCircleDots,
   Eye,
   DownloadSimple,
+  GithubLogo,
   Heart,
   Images,
   LinkSimple,
@@ -85,7 +86,7 @@ function DocsSection({ text, source }: { text: string; source?: string }) {
   };
 
   return (
-    <section className="toon-card toon-paper mt-6 min-w-0 bg-surface p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12">
+    <section className="toon-card mt-6 min-w-0 bg-surface p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12">
       <div className="min-w-0 mb-3 flex items-center gap-2 max-w-full">
         <BookOpen size={22} weight="duotone" className="shrink-0" />
         <h3 className="text-xl font-black @min-[36rem]/content:text-2xl">Documentation</h3>
@@ -741,7 +742,7 @@ export default function ProjectView({
             <Button
               variant="plain"
               onClick={() => onOpenProfile(developer.id)}
-              className="min-w-0 mt-4 flex w-full items-center gap-3 rounded-2xl border-[3px] border-outline bg-surface p-3 text-left shadow-[3px_3px_0_var(--color-outline)] @min-[36rem]/content:gap-4 @min-[36rem]/content:p-4"
+              className="min-w-0 mt-4 flex w-full items-center gap-3 rounded-2xl border-2 border-outline bg-surface p-3 text-left @min-[36rem]/content:gap-4 @min-[36rem]/content:p-4"
             >
               <Avatar
                 name={developer.name}
@@ -778,7 +779,7 @@ export default function ProjectView({
                 <PencilSimple size={18} weight="bold" /> Edit project details
               </Button>
               <Button
-                variant="danger"
+                variant="destructive"
                 size="small"
                 onClick={() => {
                   setDeleteError(null);
@@ -963,30 +964,38 @@ export default function ProjectView({
               <span className="mb-2 block text-xs font-black uppercase">
                 Documentation (optional, markdown supported)
               </span>
-              <div className="min-w-0 mb-3 flex flex-wrap items-center gap-2 max-w-full">
-                {(["write", "upload", "repository"] as const).map((tab) => (
-                  <Button
-                    key={tab}
-                    variant="outline-flat"
-                    size="small"
-                    type="button"
-                    onClick={() => {
-                      setEDocsPreviewReturnTab(tab);
-                      setEDocsTab(tab);
-                    }}
-                    aria-pressed={eDocsTab === tab}
-                    className="capitalize"
-                  >
-                    {tab === "upload"
-                      ? "Upload .md"
+              <div className="mb-3 flex min-w-0 max-w-full flex-wrap items-center gap-2">
+                {(["write", "upload", "repository"] as const).map((tab) => {
+                  const Icon =
+                    tab === "write" ? PencilSimple : tab === "upload" ? BookOpenText : GithubLogo;
+                  const label =
+                    tab === "upload"
+                      ? "Upload Markdown"
                       : tab === "repository"
                         ? "GitHub repository"
-                        : tab}
-                  </Button>
-                ))}
+                        : "Write";
+                  return (
+                    <Button
+                      key={tab}
+                      variant="outline-flat"
+                      size="compact-icon"
+                      type="button"
+                      onClick={() => {
+                        setEDocsPreviewReturnTab(tab);
+                        setEDocsTab(tab);
+                      }}
+                      aria-label={label}
+                      title={label}
+                      aria-pressed={eDocsTab === tab}
+                      className="size-11 shrink-0 rounded-xl p-0"
+                    >
+                      <Icon size={20} weight="duotone" aria-hidden="true" />
+                    </Button>
+                  );
+                })}
                 <Button
                   variant="outline-flat"
-                  size="small"
+                  size="compact-icon"
                   type="button"
                   onClick={() => {
                     if (eDocsTab === "preview") setEDocsTab(eDocsPreviewReturnTab);
@@ -995,17 +1004,17 @@ export default function ProjectView({
                       setEDocsTab("preview");
                     }
                   }}
+                  aria-label={
+                    eDocsTab === "preview" ? "Edit documentation" : "Preview documentation"
+                  }
+                  title={eDocsTab === "preview" ? "Edit documentation" : "Preview documentation"}
                   aria-pressed={eDocsTab === "preview"}
-                  className="ml-auto"
+                  className="ml-auto size-11 shrink-0 rounded-xl p-0"
                 >
                   {eDocsTab === "preview" ? (
-                    <>
-                      <PencilSimple size={16} weight="bold" /> Edit
-                    </>
+                    <PencilSimple size={20} weight="bold" aria-hidden="true" />
                   ) : (
-                    <>
-                      <Eye size={16} weight="bold" /> Preview
-                    </>
+                    <Eye size={20} weight="bold" aria-hidden="true" />
                   )}
                 </Button>
               </div>
@@ -1020,7 +1029,11 @@ export default function ProjectView({
                   maxLength={50000}
                   showCharacterCount
                   placeholder={"# My project\n\nWhat it does, how to run it…"}
-                />
+                >
+                  {(characterCount) => (
+                    <div className="flex w-full justify-end">{characterCount}</div>
+                  )}
+                </MarkdownTextarea>
               )}
               {eDocsTab === "upload" && (
                 <div>
@@ -1058,7 +1071,7 @@ export default function ProjectView({
                 <div className="rounded-xl border-2 border-outline bg-surface p-4">
                   {!isGitHubRepositoryUrl(eDocsRepoUrl) ? (
                     <p role="status" className="text-sm font-bold text-body">
-                      Provide your GitHub project repo link first — paste it in the repo link field
+                      Provide your GitHub project repo link first, paste it in the repo link field
                       above, then come back here to choose Markdown files.
                     </p>
                   ) : (
@@ -1147,7 +1160,7 @@ export default function ProjectView({
                 </div>
               )}
               {eDocsTab === "preview" && (
-                <div className="rounded-2xl border-[3px] border-outline bg-surface p-4">
+                <div className="rounded-2xl border-2 border-outline bg-surface p-4">
                   {eDocs.trim() ? (
                     <PagedMarkdown text={eDocs} fadeTo="var(--color-surface)" />
                   ) : (
@@ -1214,7 +1227,7 @@ export default function ProjectView({
             <Button variant="secondary" onClick={() => setConfirmDelete(false)} disabled={deleting}>
               Keep it
             </Button>
-            <Button variant="danger" onClick={() => void deleteProject()} disabled={deleting}>
+            <Button variant="destructive" onClick={() => void deleteProject()} disabled={deleting}>
               <Trash size={16} weight="bold" /> {deleting ? "Deleting…" : "Yes, delete it"}
             </Button>
           </div>
@@ -1240,7 +1253,7 @@ export default function ProjectView({
       ) : readmeLoading ? (
         <section
           aria-live="polite"
-          className="toon-card toon-paper bg-panel mt-6 min-w-0 p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12"
+          className="toon-card bg-panel mt-6 min-w-0 p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12"
         >
           <div className="min-w-0 mb-3 flex items-center gap-2 max-w-full">
             <BookOpen size={22} weight="duotone" />
@@ -1253,7 +1266,7 @@ export default function ProjectView({
       ) : readmeError ? (
         <section
           role="status"
-          className="toon-card toon-paper bg-panel mt-6 min-w-0 p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12"
+          className="toon-card bg-panel mt-6 min-w-0 p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12"
         >
           <div className="min-w-0 mb-3 flex items-center gap-2 max-w-full">
             <BookOpen size={22} weight="duotone" />
@@ -1262,7 +1275,7 @@ export default function ProjectView({
           <p className="font-bold text-muted">{userFacingError(readmeError)}</p>
         </section>
       ) : app.url && isGitHubRepositoryUrl(app.url) ? (
-        <section className="toon-card toon-paper bg-panel mt-6 min-w-0 p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12">
+        <section className="toon-card bg-panel mt-6 min-w-0 p-4 pt-10 @min-[36rem]/content:mt-8 @min-[36rem]/content:p-8 @min-[36rem]/content:pt-12">
           <div className="min-w-0 mb-3 flex items-center gap-2 max-w-full">
             <BookOpen size={22} weight="duotone" />
             <h3 className="text-2xl font-black">No repository README found</h3>

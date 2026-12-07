@@ -1,8 +1,8 @@
 import { House, Info } from "@phosphor-icons/react";
-import { ButtonLink } from "../components/Button";
+import { RouterButtonLink } from "../components/Button";
 import SiteHeader from "../components/SiteHeader";
 import Footer from "../components/Footer";
-import { ROUTES, navigateInternalLink } from "./routes";
+import { ROUTES } from "./routes";
 
 import HomePage from "./HomePage";
 import About from "./About";
@@ -18,13 +18,12 @@ export default function PublicSite({ page }: { page: "home" | "about" }) {
             ["about", "About", ROUTES.about],
           ] as const
         ).map(([id, label, href]) => (
-          <ButtonLink
+          <RouterButtonLink
             key={id}
             variant="plain"
-            href={href}
-            onClick={navigateInternalLink}
+            to={href}
             aria-current={page === id ? "page" : undefined}
-            className={`inline-flex items-center gap-2 rounded-2xl border-2 border-outline px-3 py-2 text-sm font-black transition-colors ${page === id ? "bg-primary text-primary-foreground" : "bg-transparent text-foreground hover:bg-secondary hover:text-foreground"}`}
+            className={`inline-flex items-center gap-2 rounded-xl border-2 border-outline px-3 py-2 text-sm font-black transition-colors ${page === id ? "bg-primary text-primary-foreground" : "bg-transparent text-foreground hover:bg-secondary hover:text-foreground"}`}
           >
             {id === "home" ? (
               <House size={19} weight="duotone" aria-hidden="true" />
@@ -32,7 +31,7 @@ export default function PublicSite({ page }: { page: "home" | "about" }) {
               <Info size={19} weight="duotone" aria-hidden="true" />
             )}
             {label}
-          </ButtonLink>
+          </RouterButtonLink>
         ))}
       </nav>
       <div className="flex-1">{page === "about" ? <About /> : <HomePage />}</div>

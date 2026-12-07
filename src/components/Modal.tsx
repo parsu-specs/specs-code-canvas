@@ -162,12 +162,12 @@ export default function Modal({
             <div className="flex flex-wrap justify-end gap-3">
               <Button
                 ref={keepEditingRef}
-                variant="surface"
+                variant="ghost"
                 onClick={() => setConfirmingClose(false)}
               >
                 Keep editing
               </Button>
-              <Button variant="danger" onClick={close}>
+              <Button size="small" variant="destructive" onClick={close}>
                 Close
               </Button>
             </div>

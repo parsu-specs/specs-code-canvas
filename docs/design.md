@@ -4,7 +4,7 @@ Design decisions
 
 - Scrollbar visibility: Hide all scrollbar chrome and reserved gutters by default without changing overflow or scroll input. Settings > Experimental > Show scrollbars restores existing scrollbar styles. Keep this in `src/experiments/scrollbars`, initialize before React, persist per device under `cc.experimental.scrollbars.v1`, synchronize across tabs, and apply in memory when storage is unavailable. CSS hides scrollbars even before initialization.
 
-- Legal documents: Keep Privacy policy and Terms and conditions accessible from the public footer. Display their maintained Markdown in the shared modal with the app Markdown renderer; keep the header and close behavior consistent with other dialogs.
+- Legal documents: Keep Privacy policy, Terms and conditions, and the BSD 3-Clause License accessible through the shared `LegalDocuments` modal using the app Markdown renderer. Settings separates customer support from legal and licensing, and the terms document summarizes the application license while distinguishing it from user content and third-party assets.
 
 - Feed project linking: Remove attachments with the labeled X beside the linked project in the composer, restoring focus to the link button. The picker only selects projects; omit a no-project option. Use the shared Modal fixedHeight mode (40rem capped at 90dvh), with stationary filters/search and an independently scrolling results area so filtering and loading do not resize the dialog.
 

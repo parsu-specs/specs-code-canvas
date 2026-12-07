@@ -23,9 +23,9 @@ export default function ProjectStageFields({
   return (
     <>
       <div>
-        <span className="mb-2 block text-xs font-black uppercase">Project stage</span>
+        <span className="mb-2 block text-xs font-black uppercase">Stage</span>
         <Dropdown
-          label="Project stage"
+          label="Stage"
           placeholder="Choose a stage"
           value={stage ?? ""}
           disabled={disabled}
@@ -37,9 +37,7 @@ export default function ProjectStageFields({
               onVersionChange?.(suggestedVersion(next, currentVersion));
           }}
         />
-        <p className="mt-2 text-xs text-muted">
-          Concept, visual design, working prototype, beta, or ready to use.
-        </p>
+        <p className="mt-2 text-xs text-muted">Concept, prototype, beta, or released.</p>
       </div>
       {onVersionChange && (
         <label>
@@ -55,9 +53,7 @@ export default function ProjectStageFields({
             pattern="v?[0-9]+(\.[0-9]+){0,2}(-[a-zA-Z0-9.\-]+)?"
             placeholder={suggestedVersion(stage, currentVersion)}
           />
-          <span className="mt-2 block text-xs text-muted">
-            For example v0.1, v1.0, or v2.0-beta.
-          </span>
+          <span className="mt-2 block text-xs text-muted">Examples: v0.1, v1.0, or v2.0-beta.</span>
         </label>
       )}
     </>

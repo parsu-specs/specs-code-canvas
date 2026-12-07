@@ -1,15 +1,8 @@
-import {
-  ArrowRight,
-  Binoculars,
-  CheckCircle,
-  RocketLaunch,
-  Sparkle,
-  UsersThree,
-} from "@phosphor-icons/react";
-import { ButtonLink } from "../components/Button";
+import { CheckCircle, RocketLaunch, Sparkle, UsersThree, CaretDown } from "@phosphor-icons/react";
+import { RouterButtonLink, ButtonLink } from "../components/Button";
 import { APP_INFO } from "../data/team";
 import { useAuth } from "../auth/authContext";
-import { ROUTES, navigateInternalLink } from "./routes";
+import { ROUTES } from "./routes";
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -24,7 +17,7 @@ export default function HomePage() {
             </div>
             <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
               Digital creations, built{" "}
-              <span className="relative inline-block after:absolute after:-bottom-[7px] after:-left-[2%] after:h-2 after:w-[104%] after:-rotate-1 after:rounded-[50%] after:border-t-[3px] after:border-primary after:content-[''] text-primary">
+              <span className="relative inline-block after:absolute after:-bottom-1.75 after:left-[-2%] after:h-2 after:w-[104%] after:-rotate-1 after:rounded-[50%] after:border-t-[3px] after:border-primary after:content-[''] text-primary">
                 and shared
                 <span className="absolute -bottom-2 left-0 -z-10 h-3 w-full -rotate-1 rounded-full bg-secondary" />
               </span>{" "}
@@ -32,15 +25,12 @@ export default function HomePage() {
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-body">{APP_INFO.description}</p>
             <div className="min-w-0 mt-9 flex flex-wrap gap-5 max-w-full">
-              <ButtonLink
-                href={user ? ROUTES.discover : ROUTES.signin}
-                onClick={navigateInternalLink}
-              >
+              <RouterButtonLink to={user ? ROUTES.discover : ROUTES.signin}>
                 {user ? "Open CodeCanvas" : "Sign in to CodeCanvas"}{" "}
                 <RocketLaunch size={21} weight="duotone" />
-              </ButtonLink>
-              <ButtonLink href="#discover" variant="secondary">
-                Explore projects <Binoculars size={21} weight="duotone" />
+              </RouterButtonLink>
+              <ButtonLink href="#discover" variant="ghost">
+                Explore projects <CaretDown size={21} weight="duotone" />
               </ButtonLink>
             </div>
             <div className="min-w-0 mt-12 flex flex-wrap gap-x-8 gap-y-4 text-sm font-black max-w-full">
@@ -58,7 +48,7 @@ export default function HomePage() {
           </div>
           <div className="relative">
             <div className="toon-card toon-paper sm:rotate-2 bg-info p-7 pt-10">
-              <div className="rounded-[2rem] border-[3px] border-outline bg-surface p-6">
+              <div className="rounded-2xl border-2 border-outline bg-surface p-6">
                 <div className="min-w-0 flex items-center justify-between max-w-full">
                   <span className="rounded-full bg-success px-3 py-1 text-xs font-black">LIVE</span>
                   <RocketLaunch size={40} weight="duotone" />
@@ -76,7 +66,7 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-7 -left-5 -rotate-6 rounded-2xl border-[3px] border-outline bg-accent p-4 shadow-[4px_4px_0_var(--color-outline)]">
+            <div className="absolute -bottom-7 -left-5 -rotate-6 rounded-2xl border-[3px] border-outline bg-accent p-4 shadow-toon-control">
               <UsersThree size={33} weight="duotone" />
             </div>
           </div>
@@ -132,7 +122,7 @@ export default function HomePage() {
             ].map((item, index) => (
               <article
                 key={item.n}
-                className={`toon-card toon-paper bg-panel p-6 pt-9 ${index === 0 ? "rotate-[-1deg]" : index === 1 ? "rotate-1" : "rotate-[-.5deg]"}`}
+                className={`toon-card toon-paper bg-panel p-6 pt-9 ${index === 0 ? "-rotate-1" : index === 1 ? "rotate-1" : "rotate-[-.5deg]"}`}
               >
                 <span className="text-sm font-black">STEP {item.n}</span>
                 <h3 className="mt-8 text-2xl font-black">{item.t}</h3>

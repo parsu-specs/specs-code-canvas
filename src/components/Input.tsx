@@ -12,27 +12,32 @@ export type InputVariant = "default" | "search" | "flat" | "ghost" | "minimal";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   variant?: InputVariant;
+  interaction?: "default" | "none";
 };
 
 const baseClassName =
-  "min-w-0 max-w-full w-full rounded-2xl border-[3px] px-4 py-3 outline-none transition-[border-color] duration-150";
+  "min-w-0 max-w-full w-full rounded-xl border-2 px-4 py-3 outline-none transition-[border-color] duration-150 focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-0";
 
 const variantClassName: Record<InputVariant, string> = {
   default:
-    "border-outline bg-surface shadow-[4px_4px_0_var(--color-outline)] hover:border-primary focus:border-primary active:border-primary",
+    "border-outline bg-surface shadow-toon-control hover:border-primary focus:border-primary active:border-primary",
   search:
-    "border-outline bg-surface py-4 pl-14 shadow-[4px_4px_0_var(--color-outline)] hover:border-primary focus:border-primary active:border-primary",
+    "border-outline bg-surface py-4 pl-14 shadow-toon-control hover:border-primary focus:border-primary active:border-primary",
   flat: "border-outline bg-surface shadow-none hover:border-primary focus:border-primary active:border-primary",
   ghost:
     "border-transparent bg-transparent shadow-none hover:border-transparent focus:border-primary active:border-primary",
   minimal:
-    "rounded-xl border-0 bg-transparent px-3 py-2 text-sm shadow-none hover:bg-background focus-visible:ring-4 focus-visible:ring-secondary disabled:cursor-not-allowed disabled:opacity-60",
+    "rounded-none border-0 bg-transparent px-3 py-2 text-sm shadow-none disabled:cursor-not-allowed disabled:opacity-60",
 };
 
-export function getInputClassName(variant: InputVariant = "default", className?: string): string {
+export function getInputClassName(
+  variant: InputVariant = "default",
+  className?: string,
+  interaction: "default" | "none" = "default",
+): string {
   return [
     variant === "minimal"
-      ? "min-w-0 max-w-full w-full outline-none transition-colors duration-150"
+      ? `min-w-0 max-w-full w-full outline-none ${interaction === "default" ? "transition-colors duration-150 hover:bg-transparent focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-0" : ""}`
       : baseClassName,
     variantClassName[variant],
     className ?? "",
@@ -42,8 +47,8 @@ export function getInputClassName(variant: InputVariant = "default", className?:
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ variant = "default", className, ...props }, ref) => (
-    <input {...props} ref={ref} className={getInputClassName(variant, className)} />
+  ({ variant = "default", interaction = "default", className, ...props }, ref) => (
+    <input {...props} ref={ref} className={getInputClassName(variant, className, interaction)} />
   ),
 );
 
@@ -166,7 +171,7 @@ export const Checkbox = forwardRef<HTMLInputElement, NativeChoiceProps>(
       {...props}
       ref={ref}
       type="checkbox"
-      className={`h-4 w-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`h-4 w-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     />
   ),
 );

@@ -3,7 +3,7 @@ import { useSheetPresence } from "./useSheetPresence";
 import { CloseButton } from "./CloseButton";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpenText, FileText, UploadSimple } from "@phosphor-icons/react";
+import { BookOpenText, Code, Eye, FileText, UploadSimple } from "@phosphor-icons/react";
 import { Button, ButtonLabel } from "./Button";
 import Markdown from "./Markdown";
 import { FileInput } from "./Input";
@@ -22,6 +22,7 @@ export default function MarkdownFileViewer({
   const sheet = useSheetPresence(open);
   const [fileName, setFileName] = useState<string | null>(initialDocument?.name ?? null);
   const [text, setText] = useState(initialDocument?.text ?? "");
+  const [view, setView] = useState<"preview" | "code">("preview");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const inputId = useId();
@@ -147,11 +148,47 @@ export default function MarkdownFileViewer({
 
                 {text ? (
                   <article className="rounded-xl border-2 border-outline bg-surface p-4 sm:p-6">
-                    <div className="min-w-0 mb-4 flex items-center gap-2 border-b-2 border-dashed border-divider pb-3 text-sm font-black uppercase text-muted max-w-full">
-                      <FileText size={19} weight="duotone" aria-hidden="true" />
-                      Document
+                    <div className="mb-4 flex min-w-0 max-w-full items-center justify-between gap-3 border-b-2 border-dashed border-divider pb-3">
+                      <div className="flex min-w-0 items-center gap-2 text-sm font-black uppercase text-muted">
+                        <FileText size={19} weight="duotone" aria-hidden="true" />
+                        Document
+                      </div>
+                      <div
+                        role="group"
+                        aria-label="Document view"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-xl border-2 border-outline p-1"
+                      >
+                        <Button
+                          variant="plain"
+                          size="compact-icon"
+                          aria-label="Preview"
+                          title="Preview"
+                          aria-pressed={view === "preview"}
+                          onClick={() => setView("preview")}
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent p-0 leading-none text-foreground shadow-none transition-colors hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary motion-reduce:transition-none [&>svg]:block"
+                        >
+                          <Eye size={18} weight="regular" aria-hidden="true" />
+                        </Button>
+                        <Button
+                          variant="plain"
+                          size="compact-icon"
+                          aria-label="Code"
+                          title="Code"
+                          aria-pressed={view === "code"}
+                          onClick={() => setView("code")}
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent p-0 leading-none text-foreground shadow-none transition-colors hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary motion-reduce:transition-none [&>svg]:block"
+                        >
+                          <Code size={18} weight="regular" aria-hidden="true" />
+                        </Button>
+                      </div>
                     </div>
-                    <Markdown text={text} fullWidth />
+                    {view === "preview" ? (
+                      <Markdown text={text} fullWidth />
+                    ) : (
+                      <pre className="max-w-full overflow-x-auto whitespace-pre-wrap wrap-anywhere rounded-xl border-[3px] border-outline bg-inverse p-4 text-sm leading-6 text-inverse-foreground">
+                        {text}
+                      </pre>
+                    )}
                   </article>
                 ) : (
                   <div className="min-w-0 flex min-h-56 flex-col items-center justify-center rounded-xl border-2 border-dashed border-divider bg-surface/70 px-5 py-10 text-center max-w-full">

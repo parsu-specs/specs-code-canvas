@@ -125,7 +125,7 @@ export default function DiscoverPage(props: Props) {
           >
             <div className="shrink-0 md:hidden">
               <Dropdown
-                triggerVariant="minimal"
+                triggerVariant="ghost"
                 mobileIcon={<SlidersHorizontal size={20} weight="duotone" aria-hidden="true" />}
                 label="Project categories"
                 value={category}

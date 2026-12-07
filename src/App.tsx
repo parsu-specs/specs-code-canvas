@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Main from "./pages/Main";
@@ -16,10 +17,12 @@ export default function App({ fontReadiness }: { fontReadiness?: Promise<unknown
     };
   }, [fontReadiness]);
   return (
-    <AuthProvider>
-      <ErrorBoundary name="app">
-        <Main fontsReady={fontsReady} />
-      </ErrorBoundary>
-    </AuthProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <ErrorBoundary name="app">
+          <Main fontsReady={fontsReady} />
+        </ErrorBoundary>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

@@ -47,27 +47,29 @@ export default function CollaboratorPicker({
     .filter((p): p is Profile => Boolean(p));
 
   return (
-    <div className="rounded-2xl border-[3px] border-outline bg-surface p-3">
+    <div className="rounded-2xl border-2 border-outline bg-surface p-3 pb-0 shadow-toon-control">
       {selectedProfiles.length > 0 && (
-        <div className="min-w-0 mb-2 flex flex-wrap gap-2 max-w-full">
-          {selectedProfiles.map((p) => (
-            <span
-              key={p.id}
-              className="min-w-0 inline-flex items-center gap-1.5 rounded-full border-2 border-outline bg-secondary py-0.5 pl-0.5 pr-1.5 text-xs font-black max-w-full"
-            >
-              <Avatar name={p.name} color={p.color} imageUrl={p.imageUrl} size="sm" />
-              <span className="min-w-0 wrap-anywhere">{p.name}</span>
-              <Button
-                variant="plain"
-                type="button"
-                onClick={() => toggle(p.id)}
-                aria-label={`Remove ${p.name} as collaborator`}
-                className="rounded-full border border-outline bg-surface p-0.5"
+        <div className="mb-3 min-w-0 max-w-full">
+          <div className="flex min-w-0 max-w-full flex-wrap gap-2">
+            {selectedProfiles.map((p) => (
+              <span
+                key={p.id}
+                className="min-w-0 inline-flex items-center gap-1.5 rounded-full border-2 border-outline bg-secondary py-0.5 pl-0.5 pr-1.5 text-xs font-black max-w-full"
               >
-                <X size={12} weight="bold" />
-              </Button>
-            </span>
-          ))}
+                <Avatar name={p.name} color={p.color} imageUrl={p.imageUrl} size="sm" />
+                <span className="min-w-0 wrap-anywhere">{p.name}</span>
+                <Button
+                  variant="plain"
+                  type="button"
+                  onClick={() => toggle(p.id)}
+                  aria-label={`Remove ${p.name} as collaborator`}
+                  className="rounded-full border border-outline bg-surface p-0.5"
+                >
+                  <X size={12} weight="bold" />
+                </Button>
+              </span>
+            ))}
+          </div>
         </div>
       )}
       <label className="relative block">
@@ -82,19 +84,25 @@ export default function CollaboratorPicker({
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Search developers…"
           autoComplete="off"
-          className="py-2 pl-10 text-sm"
+          className="min-h-12 py-3 pl-10 text-sm"
           variant="ghost"
         />
       </label>
-      <ul className="scrollbar-minimal mt-2 max-h-52 space-y-1 overflow-y-auto">
+      <ul
+        id="collaborator-options"
+        role="listbox"
+        aria-label="Available collaborators"
+        className="scrollbar-minimal -mx-3 mt-3 max-h-52 space-y-1 pb-2 overflow-y-auto border-t-2 border-divider px-3 pt-3"
+      >
         {matches.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} role="option" aria-selected="false">
             <Button
               variant="menu"
               type="button"
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => toggle(p.id)}
               aria-label={`Add ${p.name} as collaborator`}
-              className="min-h-11 gap-2"
+              className="min-h-11 gap-2 transition-colors focus:bg-background focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-0 active:bg-primary active:text-primary-foreground"
             >
               <Avatar name={p.name} color={p.color} imageUrl={p.imageUrl} size="sm" />
               <span className="min-w-0">

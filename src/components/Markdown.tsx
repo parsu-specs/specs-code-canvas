@@ -47,7 +47,7 @@ const components: Components = {
   a: ({ node: _node, ...props }) => (
     <a
       {...props}
-      className="font-extrabold text-primary underline decoration-2 underline-offset-[3px]"
+      className="font-extrabold text-primary underline decoration-2 underline-offset-[3px] hover:text-foreground active:opacity-70 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary focus-visible:ring-offset-2"
     />
   ),
   ul: ({ node: _node, className = "", ...props }) => (
@@ -75,7 +75,7 @@ const components: Components = {
   pre: ({ node: _node, ...props }) => (
     <pre
       {...props}
-      className="my-[1em] min-w-0 max-w-full whitespace-pre overflow-x-auto rounded-xl border-[3px] border-outline bg-inverse p-[1em] shadow-[3px_3px_0_var(--color-ink-shadow)] [&>code]:bg-transparent [&>code]:p-0"
+      className="my-[1em] min-w-0 max-w-full whitespace-pre overflow-x-auto rounded-xl border-[3px] border-outline bg-inverse p-[1em] shadow-toon-control [&>code]:bg-transparent [&>code]:p-0"
     />
   ),
   table: ({ node: _node, ...props }) => (
@@ -112,7 +112,7 @@ export default function Markdown({
 }) {
   return (
     <div
-      className={`${fullWidth ? "max-w-none" : "max-w-3xl"} min-w-0 w-full leading-[1.8] text-body wrap-anywhere [&>:first-child]:mt-0 ${className}`}
+      className={`${fullWidth ? "max-w-none" : "max-w-3xl"} min-w-0 w-full leading-[1.8] text-body wrap-anywhere *:first:mt-0 ${className}`}
     >
       <ReactMarkdown
         components={components}

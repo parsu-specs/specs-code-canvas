@@ -84,7 +84,7 @@ export function AppCardsSkeleton({
         {Array.from({ length: count }, (_, index) => (
           <div
             key={index}
-            className="app-card toon-card toon-paper flex w-full min-w-0 max-w-sm flex-[1_1_18rem] flex-col bg-panel p-3"
+            className="app-card toon-card flex w-full min-w-0 max-w-sm flex-[1_1_18rem] flex-col bg-panel p-3"
           >
             <SkeletonBlock className="h-36 w-full rounded-xl border-[3px] border-outline/20" />
             <div className="mt-2 flex items-center justify-between gap-2">
@@ -267,7 +267,7 @@ export function PasswordSkeleton() {
 export function SubmissionFormSkeleton() {
   return (
     <LoadingRegion label="Loading project form">
-      <div className="grid min-w-0 grid-cols-1 gap-5 @min-[36rem]/content:grid-cols-2 [&>*]:min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-5 @min-[36rem]/content:grid-cols-2 *:min-w-0">
         {["name", "description", "collaborators"].map((field, index) => (
           <div key={field} className="space-y-2 @min-[36rem]/content:col-span-2">
             <SkeletonBlock className="h-4 w-2/5" />
@@ -303,7 +303,7 @@ export function ProfileSkeleton() {
   return (
     <LoadingRegion label="Loading developer">
       <SkeletonBlock className="h-10 w-44" />
-      <div className="toon-card toon-paper mt-5 bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+      <div className="toon-card mt-5 bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
         <div className="flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:items-start">
           <SkeletonBlock className="size-32 rounded-full" />
           <div className="w-full min-w-0 flex-1 space-y-3">
@@ -393,7 +393,7 @@ export function StoreContentSkeleton({
       <div className="space-y-6">
         {["Loading user info", "Checking sign-in methods", "Loading appearance settings"].map(
           (label, index) => (
-            <div key={label} className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+            <div key={label} className="toon-card bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
               <LoadingRegion label={label}>
                 <SkeletonBlock className="h-8 w-48" />
                 <SkeletonBlock className="mt-2 h-5 w-4/5" />
@@ -416,7 +416,7 @@ export function StoreContentSkeleton({
             </div>
           </div>
         </LoadingRegion>
-        <div className="toon-card toon-paper bg-panel p-4 pt-10 sm:p-8 sm:pt-12">
+        <div className="toon-card bg-panel p-4 pt-10 sm:p-8 sm:pt-12">
           <DeveloperCardsSkeleton />
         </div>
       </>

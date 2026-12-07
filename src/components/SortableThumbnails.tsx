@@ -67,7 +67,7 @@ export default function SortableThumbnails({
       <div
         role="list"
         aria-label="Thumbnail previews, drag to reorder"
-        className="mt-3 grid w-full min-w-0 max-w-[49.5rem] grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3"
+        className="mt-3 grid w-full min-w-0 max-w-198 grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3"
       >
         {images.map((src, i) => {
           const isDragging = dragging === i;

@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useInRouterContext, useLocation, useNavigate } from "react-router-dom";
 import { lazyPage } from "../utils/lazyPage";
 import { useAuth } from "../auth/authContext";
 import { ROUTES, isProtectedRoute, normalizePathname, resolveRoute } from "./routes";
@@ -131,9 +132,23 @@ function currentPath() {
   return normalizePathname(window.location.pathname);
 }
 
+function useOptionalRouter() {
+  try {
+    if (!useInRouterContext()) return null;
+    return { location: useLocation(), navigate: useNavigate() };
+  } catch {
+    // Main is also rendered directly by isolated tests without a router shell.
+    return null;
+  }
+}
+
 export default function Main({ fontsReady = true }: { fontsReady?: boolean }) {
   const { user, loading } = useAuth();
-  const [path, setPath] = useState(currentPath());
+  const router = useOptionalRouter();
+  const inRouter = Boolean(router);
+  const [legacyPath, setLegacyPath] = useState(currentPath());
+  const path = normalizePathname(router?.location.pathname ?? legacyPath);
+  const navigate = router?.navigate ?? (() => undefined);
   const catalogViewer = useRef<string | null>(null);
 
   // Start before Store's passive loading effect, including when its chunk is cached.
@@ -149,10 +164,11 @@ export default function Main({ fontsReady = true }: { fontsReady?: boolean }) {
   }, [loading, user?.id, path]);
 
   useEffect(() => {
-    const onPopState = () => setPath(currentPath());
+    if (inRouter) return;
+    const onPopState = () => setLegacyPath(currentPath());
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [inRouter]);
 
   useEffect(() => {
     if (loading) return;
@@ -166,15 +182,15 @@ export default function Main({ fontsReady = true }: { fontsReady?: boolean }) {
         : resolveRoute(current, Boolean(user));
 
     if (destination !== current) {
-      window.history.replaceState(
-        {},
-        "",
-        `${destination}${window.location.search}${window.location.hash}`,
-      );
-      window.dispatchEvent(new PopStateEvent("popstate"));
+      const target = `${destination}${window.location.search}${window.location.hash}`;
+      if (inRouter) navigate(target, { replace: true });
+      else {
+        window.history.replaceState({}, "", target);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      }
     }
-    if (destination !== path) setPath(destination);
-  }, [loading, path, user]);
+    if (!inRouter && destination !== path) setLegacyPath(destination);
+  }, [inRouter, loading, navigate, path, user]);
 
   if (loading || !fontsReady)
     return (

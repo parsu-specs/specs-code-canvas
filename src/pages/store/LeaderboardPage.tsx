@@ -2,6 +2,7 @@
 import VotersDialog from "../../components/VotersDialog";
 import TrophyMark from "../../components/TrophyMark";
 import Avatar from "../../components/Avatar";
+import ProjectIcon from "../../components/ProjectIcon";
 import { Button } from "../../components/Button";
 import type { StoreController } from "./useStoreController";
 import { LeaderboardSkeleton } from "../../components/Skeleton";
@@ -45,6 +46,8 @@ export default function LeaderboardPage({
         profile,
         detail: `${projects} ${projects === 1 ? "project" : "projects"}`,
         score: points,
+        icon: undefined,
+        color: "primary",
         open: () => openProfile(profile.id),
       }))
     : rankedProjects.slice(0, 10).map((app) => {
@@ -59,6 +62,8 @@ export default function LeaderboardPage({
           profile,
           detail: `by ${profile?.name ?? app.creator}`,
           score: app.votes,
+          icon: app.icon,
+          color: app.color,
           open: () => openApp(app.id),
         };
       });
@@ -97,23 +102,19 @@ export default function LeaderboardPage({
   return (
     <section>
       <div className="mb-6">
-        <p className="text-xs font-black uppercase text-primary">
-          {developers
-            ? "Rank points = likes + 20 per published project"
-            : "Ranked by project likes"}
-        </p>
-        <h2 className="mt-1 text-2xl font-black">
-          {developers ? "Top developers" : "Top projects"}
-        </h2>
-        <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Leaderboard view">
+        <div
+          className="flex flex-wrap justify-center gap-2"
+          role="tablist"
+          aria-label="Leaderboard view"
+        >
           {(["developers", "projects"] as const).map((tab) => (
             <Button
-              variant="filter"
+              variant="plain"
               key={tab}
               role="tab"
               aria-selected={boardTab === tab}
               onClick={() => setBoardTab(tab)}
-              className="capitalize"
+              className={`capitalize inline-flex items-center gap-2 rounded-xl border-2 border-outline px-3 py-2 text-sm font-black transition-colors ${boardTab === tab ? "bg-primary text-primary-foreground" : "bg-transparent text-foreground hover:bg-secondary hover:text-foreground"}`}
             >
               {tab === "developers" ? (
                 <UsersThree size={19} weight="duotone" aria-hidden="true" />
@@ -133,43 +134,63 @@ export default function LeaderboardPage({
         </p>
       ) : entries.length ? (
         <>
-          <ol aria-label="Top three" className="grid grid-cols-3 items-end gap-2 pt-4 sm:gap-5">
-            {entries.slice(0, 3).map((entry, index) => (
-              <li
-                key={entry.id}
-                value={index + 1}
-                className={`toon-card motion-safe:animate-content-in relative flex min-w-0 flex-col items-center px-2 py-5 text-center sm:px-4 sm:py-7 ${index === 0 ? "col-start-2 row-start-1 bg-podium-gold" : index === 1 ? "col-start-1 row-start-1 bg-podium-silver" : "col-start-3 row-start-1 bg-podium-bronze"}`}
-              >
-                <span className="mb-3 inline-flex">
-                  <TrophyMark
-                    minimal
-                    place={(index + 1) as 1 | 2 | 3}
-                    size={index === 0 ? 96 : index === 1 ? 60 : 48}
-                  />
-                </span>
-                <span className="mb-3 text-xs font-black uppercase tracking-wider sm:text-sm">
-                  {index === 0 ? "1st place" : index === 1 ? "2nd place" : "3rd place"}
-                </span>
-                <Avatar
-                  name={entry.profile?.name ?? entry.name}
-                  color={entry.profile?.color ?? "primary"}
-                  imageUrl={entry.profile?.imageUrl}
-                  size="lg"
-                  className="h-14! w-14! sm:h-20! sm:w-20!"
-                />
-                <Button
-                  variant="text"
-                  onClick={entry.open}
-                  className="mt-3 max-w-full wrap-anywhere text-sm font-black hover:text-primary active:text-primary sm:text-xl"
+          <ol
+            aria-label="Top three"
+            className="grid grid-cols-2 items-end gap-3 pt-2 sm:grid-cols-3 sm:gap-5 sm:pt-4"
+          >
+            {entries.slice(0, 3).map((entry, index) => {
+              const place = (index + 1) as 1 | 2 | 3;
+              const isWinner = index === 0;
+              const podiumLabel = isWinner ? "Champion" : index === 1 ? "Runner-up" : "Third place";
+              const positionClass = isWinner
+                ? "col-span-2 row-start-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+                : index === 1
+                  ? "col-start-1 row-start-2 sm:col-start-1 sm:row-start-1"
+                  : "col-start-2 row-start-2 sm:col-start-3 sm:row-start-1";
+              return (
+                <li
+                  key={entry.id}
+                  value={index + 1}
+                  className={`toon-card motion-safe:animate-content-in relative flex min-w-0 flex-col items-center overflow-hidden px-3 py-4 text-center sm:px-4 sm:py-6 ${positionClass} ${!isWinner ? "h-full sm:h-auto" : ""} ${isWinner ? "podium-metal-gold sm:py-8" : index === 1 ? "podium-metal-silver sm:py-8" : "podium-metal-bronze"}`}
                 >
-                  {entry.name}
-                </Button>
-                <p className="mt-1 w-full wrap-break-word text-xs font-bold text-muted sm:text-sm">
-                  {renderDetail(entry)}
-                </p>
-                <p className="mt-4 text-sm font-black sm:text-lg">{renderScore(entry)}</p>
-              </li>
-            ))}
+                  <div className="mb-2 text-[0.625rem] font-black uppercase tracking-wider sm:mb-3 sm:text-xs">
+                    {podiumLabel}
+                  </div>
+                  <TrophyMark minimal place={place} size={isWinner ? 72 : index === 1 ? 48 : 44} />
+                  {developers ? (
+                    <Avatar
+                      name={entry.profile?.name ?? entry.name}
+                      color={entry.profile?.color ?? "primary"}
+                      imageUrl={entry.profile?.imageUrl}
+                      size="lg"
+                      className={`${isWinner ? "h-16! w-16! sm:h-20! sm:w-20!" : "h-12! w-12! sm:h-16! sm:w-16!"} mt-2`}
+                    />
+                  ) : (
+                    <ProjectIcon
+                      icon={entry.icon}
+                      fallback={entry.name}
+                      color={entry.color}
+                      className={`${isWinner ? "size-16 sm:size-20" : "size-12 sm:size-16"} mt-2`}
+                    />
+                  )}
+                  <Button
+                    variant="text"
+                    onClick={entry.open}
+                    className={`mt-2 max-w-full wrap-anywhere font-black leading-tight hover:text-primary active:text-primary ${isWinner ? "text-sm sm:text-xl" : "text-xs sm:text-lg"}`}
+                  >
+                    {entry.name}
+                  </Button>
+                  <p className="mt-1 w-full wrap-break-word text-[0.6875rem] font-bold leading-tight text-muted sm:text-sm">
+                    {renderDetail(entry)}
+                  </p>
+                  <p
+                    className={`font-black ${isWinner ? "mt-3 text-base sm:mt-4 sm:text-lg" : "mt-2 text-sm sm:mt-3 sm:text-base"}`}
+                  >
+                    {renderScore(entry)}
+                  </p>
+                </li>
+              );
+            })}
           </ol>
           {entries.length > 3 && (
             <ol start={4} aria-label="Remaining rankings" className="mt-6 space-y-3">
@@ -184,13 +205,22 @@ export default function LeaderboardPage({
                   >
                     {index + 4}
                   </span>
-                  <Avatar
-                    name={entry.profile?.name ?? entry.name}
-                    color={entry.profile?.color ?? "primary"}
-                    imageUrl={entry.profile?.imageUrl}
-                    size="md"
-                    className="h-10! w-10! sm:h-14! sm:w-14!"
-                  />
+                  {developers ? (
+                    <Avatar
+                      name={entry.profile?.name ?? entry.name}
+                      color={entry.profile?.color ?? "primary"}
+                      imageUrl={entry.profile?.imageUrl}
+                      size="md"
+                      className="h-10! w-10! sm:h-14! sm:w-14!"
+                    />
+                  ) : (
+                    <ProjectIcon
+                      icon={entry.icon}
+                      fallback={entry.name}
+                      color={entry.color}
+                      className="size-10 sm:size-14"
+                    />
+                  )}
                   <div className="min-w-0 flex-1">
                     <Button
                       variant="text"

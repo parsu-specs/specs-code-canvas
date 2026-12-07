@@ -33,7 +33,7 @@ export function useDisplayNameConfirmation() {
         <Button variant="surface" onClick={() => finish(false)}>
           Keep editing
         </Button>
-        <Button variant="danger" onClick={() => finish(true)}>
+        <Button variant="destructive" onClick={() => finish(true)}>
           Change username
         </Button>
       </div>

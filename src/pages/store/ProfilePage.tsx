@@ -4,6 +4,7 @@ import type { StoreController } from "./useStoreController";
 
 type Props = Pick<
   StoreController,
+  | "goBack"
   | "openAppFromProfile"
   | "openProfile"
   | "profilesLookup"
@@ -21,6 +22,7 @@ type Props = Pick<
 >;
 
 export default function ProfilePage({
+  goBack,
   openAppFromProfile,
   openProfile,
   profilesLookup,
@@ -64,19 +66,11 @@ export default function ProfilePage({
                 total: rankedDevelopers.length,
               };
             })()}
-            onBack={() => {
-              window.history.pushState({}, "", ROUTES.developers);
-              setView("developers");
-              setSelectedProfileId(null);
-              setSelectedProfileName(null);
-            }}
+            onBack={() => goBack(ROUTES.developers)}
             onOpenApp={openAppFromProfile}
             onOpenProfile={openProfile}
             onSubmitProject={() => {
-              window.history.pushState({}, "", ROUTES.discover);
-              setView("discover");
-              setSelectedProfileId(null);
-              setSelectedProfileName(null);
+              goBack(ROUTES.discover);
               setShowForm(true);
             }}
             onProfileUpdated={(profile) => {

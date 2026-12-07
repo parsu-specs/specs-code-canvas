@@ -23,7 +23,7 @@ const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
       role="switch"
       aria-checked={checked}
       onClick={() => onCheckedChange(!checked)}
-      className={`relative inline-flex h-11 w-18 shrink-0 items-center rounded-full border-[3px] border-outline p-1 shadow-[3px_3px_0_var(--color-outline)] transition-[background-color,box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-outline)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-outline)] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${checked ? "bg-primary" : "bg-divider"} ${className}`}
+      className={`relative inline-flex h-11 w-18 shrink-0 items-center rounded-full border-2 border-outline p-1 shadow-toon-control transition-[background-color,box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-toon-control active:translate-x-0.5 active:translate-y-0.5 active:shadow-toon-pressed disabled:cursor-not-allowed disabled:opacity-60 ${checked ? "bg-primary" : "bg-divider"} ${className}`}
     >
       <span
         aria-hidden="true"

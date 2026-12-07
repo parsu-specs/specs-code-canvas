@@ -64,19 +64,21 @@ export default function AppearanceControl({ compact = false }: { compact?: boole
       <div
         role="group"
         aria-label="Appearance"
-        className="mt-4 flex flex-wrap gap-3"
+        className="mt-4 inline-flex items-center gap-1 rounded-xl border-2 border-outline p-1"
         aria-busy={appearanceSaving}
       >
         {modes.map(({ id, label, Icon }) => (
           <Button
             key={id}
-            variant="filter"
-            size="small"
+            variant="plain"
+            size="compact-icon"
+            aria-label={`${label} theme`}
+            title={`${label} theme`}
             aria-pressed={appearance === id}
             onClick={() => void pickAppearance(id)}
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent p-0 leading-none text-foreground shadow-none transition-colors hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary motion-reduce:transition-none [&>svg]:block"
           >
-            <Icon size={20} weight="duotone" aria-hidden="true" />
-            {label}
+            <Icon size={18} weight="regular" aria-hidden="true" />
           </Button>
         ))}
       </div>

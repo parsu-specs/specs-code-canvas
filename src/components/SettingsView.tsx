@@ -1,5 +1,5 @@
 import { userFacingError } from "../utils/userFacingError";
-import { FormSkeleton, PasswordSkeleton } from "./Skeleton";
+import { PasswordSkeleton } from "./Skeleton";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ArrowCounterClockwise,
@@ -9,12 +9,14 @@ import {
   Headset,
   LockKey,
   Palette,
-  UserCircle,
+  Scales,
 } from "@phosphor-icons/react";
 import { Button, ButtonLink } from "./Button";
+import Modal from "./Modal";
 import LegalDocuments from "./LegalDocuments";
 import { CONTACT_EMAIL } from "../data/team";
-import Input, { Textarea } from "./Input";
+import Input from "./Input";
+
 import AppearanceControl from "./AppearanceControl";
 import SoundControl from "./SoundControl";
 import InstallApp from "./InstallApp";
@@ -29,121 +31,12 @@ import HalloweenThemeControl from "../experiments/halloweenTheme";
 import { appearanceSnapshot, subscribeAppearance } from "../utils/appearance";
 import { palettesForMode } from "../utils/darkPalettes";
 import { loadPalette, PALETTES, resolvePalette } from "../utils/palette";
-import { getAuthRepo, getProfileRepo } from "../data/factory";
+import { getAuthRepo } from "../data/factory";
 import { useAuth } from "../auth/authContext";
 import type { Profile } from "../data/types";
-import { confirmDisplayNameChange } from "../utils/displayName";
-import DisplayNameInput from "./DisplayNameInput";
-import { useDisplayNameConfirmation } from "./useDisplayNameConfirmation";
 
 const isLocalMode =
   ((import.meta.env.VITE_DATA_SOURCE as string | undefined) ?? "local") === "local";
-
-function UserInfoForm({ profile, onChanged }: { profile: Profile; onChanged: () => void }) {
-  const { user, updateName, updateCachedProfile } = useAuth();
-  const { confirm, confirmationModal } = useDisplayNameConfirmation();
-  const [fullName, setFullName] = useState(profile.fullName ?? profile.name);
-  const [name, setName] = useState(profile.name);
-  const [bio, setBio] = useState(profile.bio);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const dirty =
-    name !== profile.name || fullName !== (profile.fullName ?? profile.name) || bio !== profile.bio;
-
-  const save = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!user || saving) return;
-    setError(null);
-    setSaved(false);
-    if (!name.trim()) {
-      setError("Name is required.");
-      return;
-    }
-    setSaving(true);
-    try {
-      if (!(await confirmDisplayNameChange(getProfileRepo(), profile, name, confirm))) return;
-      const updated = await getProfileRepo().updateProfile(
-        user.id,
-        { name: name.trim(), fullName, bio: bio.trim() },
-        user.id,
-      );
-      if (updated.name !== user.name) {
-        try {
-          await updateName(updated.name);
-        } catch {
-          await getProfileRepo()
-            .updateProfile(user.id, { name: profile.name }, user.id)
-            .catch(() => undefined);
-          throw new Error("Could not update sign-in name. Try again.");
-        }
-      }
-      updateCachedProfile(updated);
-      setName(updated.name);
-      setFullName(updated.fullName ?? updated.name);
-      setBio(updated.bio);
-      setSaved(true);
-      onChanged();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save user info.");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <form onSubmit={save} onChange={() => setSaved(false)} className="mt-4 space-y-4">
-      {confirmationModal}
-      <fieldset disabled={saving} className="space-y-4">
-        <label className="block">
-          <span className="mb-2 block text-sm font-black">Full name</span>
-          <Input
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            autoComplete="name"
-            maxLength={100}
-            placeholder="e.g. Alex Reyes"
-            required
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-sm font-black">Username</span>
-          <DisplayNameInput
-            profileId={profile.id}
-            currentName={profile.name}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="username"
-            maxLength={40}
-            required
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-sm font-black">Bio</span>
-          <Textarea
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            maxLength={280}
-            showCharacterCount
-          />
-        </label>
-      </fieldset>
-      {error && (
-        <p role="alert" className="text-sm font-bold">
-          {userFacingError(error)}
-        </p>
-      )}
-      {saved && (
-        <p role="status" className="text-sm font-bold">
-          User info saved.
-        </p>
-      )}
-      <Button type="submit" disabled={saving || !dirty}>
-        {saving ? "Saving…" : "Save user info"}
-      </Button>
-    </form>
-  );
-}
 
 /**
  * Device settings. Sound mute lives here (persisted per browser).
@@ -177,7 +70,7 @@ function PasswordForm({ mode, onSaved }: { mode: "add" | "change"; onSaved: () =
     <form onSubmit={save} className="mt-4 space-y-3">
       <p className="text-sm font-bold text-muted">
         {mode === "add"
-          ? "Set a password to unlock email sign-in as well — Google keeps working."
+          ? "Set a password to unlock email sign-in as well (Google sign-in keeps working)."
           : "Set a new password for email sign-in."}
       </p>
       <label className="block">
@@ -224,12 +117,10 @@ function PasswordForm({ mode, onSaved }: { mode: "add" | "change"; onSaved: () =
 
 export default function SettingsView({
   profile,
-  onChanged,
   hasPassword,
   onPasswordUpdated,
 }: {
   profile: Profile | null;
-  onChanged: () => void;
   /** Null while the sign-in method check is loading — form hidden meanwhile. */
   hasPassword: boolean | null;
   onPasswordUpdated: () => void;
@@ -245,6 +136,7 @@ export default function SettingsView({
   const [palette, setPaletteState] = useState(() => loadPalette());
   const [paletteError, setPaletteError] = useState<string | null>(null);
   const [armReset, setArmReset] = useState(false);
+  const [experimentalOpen, setExperimentalOpen] = useState(false);
 
   // Follow the account choice when it arrives (e.g. fresh sign in on a new
   // device); otherwise keep the device choice.
@@ -272,177 +164,202 @@ export default function SettingsView({
   };
 
   return (
-    <div className="space-y-6 motion-safe:*:animate-content-in">
-      <section className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
-        <div className="min-w-0 flex items-center gap-2 max-w-full">
-          <UserCircle size={22} weight="duotone" aria-hidden="true" />
-          <h2 className="text-2xl font-black">User info</h2>
-        </div>
-        <p className="mt-2 text-sm font-bold text-muted">
-          Update the information shown on your public profile.
-        </p>
-        {profile && profile.id === user?.id ? (
-          <UserInfoForm key={profile.id} profile={profile} onChanged={onChanged} />
-        ) : user ? (
-          <FormSkeleton label="Loading user info" />
-        ) : (
-          <p className="mt-4 text-sm font-bold text-muted">Sign in to edit your user info.</p>
-        )}
-      </section>
-      <section className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
-        <div className="min-w-0 flex items-center gap-2 max-w-full">
-          <LockKey size={22} weight="duotone" aria-hidden="true" />
-          <h2 className="text-2xl font-black">Sign-in & password</h2>
-        </div>
-        {hasPassword === null ? (
-          <PasswordSkeleton />
-        ) : (
-          <PasswordForm mode={hasPassword ? "change" : "add"} onSaved={onPasswordUpdated} />
-        )}
-      </section>
-      <section className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
-        <div className="min-w-0 flex items-center gap-2 max-w-full">
-          <Palette size={22} weight="duotone" aria-hidden="true" />
-          <h2 className="text-2xl font-black">Website theme</h2>
-        </div>
-        <h3 className="mt-4 text-base font-black">Appearance</h3>
-        <p className="mt-1 text-sm font-bold text-muted">
-          Choose light or dark, or follow your system.{" "}
-          {user ? "Saved to your account." : "Saved on this device."}
-        </p>
-        <AppearanceControl />
-        <h3 className="mt-6 text-base font-black">
-          {mode === "dark" ? "Dark palettes" : "Light palettes"}
-        </h3>
-        <p className="mt-2 text-sm font-bold text-muted">
-          {mode === "dark"
-            ? "Rich dark surfaces with carefully chosen accents."
-            : "Soft paper surfaces with playful color accents."}{" "}
-        </p>
-        {paletteError && (
-          <p role="alert" className="mt-2 text-sm font-bold">
-            {userFacingError(paletteError)}
-          </p>
-        )}
-        <div
-          className="min-w-0 mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3 max-w-full"
-          role="group"
-          aria-label="Website theme"
-        >
-          {palettes.map((p) => {
-            const active = palette === p.id;
-            return (
-              <Button
-                variant="plain"
-                key={p.id}
-                type="button"
-                onClick={() => void pickPalette(p.id)}
-                aria-pressed={active}
-                className={`min-w-0 flex flex-wrap items-center gap-3 rounded-xl border-[3px] p-3 text-left ${active ? "border-outline bg-secondary shadow-[3px_3px_0_var(--color-outline)]" : "border-divider bg-surface hover:bg-background"} max-w-full`}
-              >
-                <span className="min-w-0 flex shrink-0 -space-x-1.5 max-w-full" aria-hidden="true">
-                  {p.swatches.map((hex) => (
+    <>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
+        <div className="space-y-6 motion-safe:*:animate-content-in">
+          <section className="toon-card bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+            <div className="min-w-0 flex items-center gap-2 max-w-full">
+              <LockKey size={22} weight="duotone" aria-hidden="true" />
+              <h2 className="text-2xl font-black">Sign-in & password</h2>
+            </div>
+            {hasPassword === null ? (
+              <PasswordSkeleton />
+            ) : (
+              <PasswordForm mode={hasPassword ? "change" : "add"} onSaved={onPasswordUpdated} />
+            )}
+          </section>
+          <section className="toon-card bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+            <div className="min-w-0 flex items-center gap-2 max-w-full">
+              <Palette size={22} weight="duotone" aria-hidden="true" />
+              <h2 className="text-2xl font-black">Website theme</h2>
+            </div>
+            <h3 className="mt-4 text-base font-black">Appearance</h3>
+            <p className="mt-1 text-sm font-bold text-muted">
+              Choose light or dark, or follow your system.{" "}
+              {user ? "Saved to your account." : "Saved on this device."}
+            </p>
+            <AppearanceControl />
+            <h3 className="mt-6 text-base font-black">
+              {mode === "dark" ? "Dark palettes" : "Light palettes"}
+            </h3>
+            <p className="mt-2 text-sm font-bold text-muted">
+              {mode === "dark"
+                ? "Rich dark surfaces with carefully chosen accents."
+                : "Soft paper surfaces with playful color accents."}{" "}
+            </p>
+            {paletteError && (
+              <p role="alert" className="mt-2 text-sm font-bold">
+                {userFacingError(paletteError)}
+              </p>
+            )}
+            <div
+              className="min-w-0 mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3 max-w-full"
+              role="group"
+              aria-label="Website theme"
+            >
+              {palettes.map((p) => {
+                const active = palette === p.id;
+                return (
+                  <Button
+                    variant="plain"
+                    key={p.id}
+                    type="button"
+                    onClick={() => void pickPalette(p.id)}
+                    aria-pressed={active}
+                    className={`min-w-0 flex flex-wrap items-center gap-3 rounded-xl border-[3px] p-3 text-left ${active ? "border-outline bg-secondary shadow-toon-control" : "border-divider bg-surface hover:bg-background"} max-w-full`}
+                  >
                     <span
-                      key={hex}
-                      style={{ backgroundColor: hex }}
-                      className="h-6 w-6 rounded-full border-2 border-outline"
-                    />
-                  ))}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-black">{p.label}</span>
-                  <span className="block text-xs font-bold text-muted">
-                    {active ? "In use" : "Tap to apply"}
-                  </span>
-                </span>
-              </Button>
-            );
-          })}
+                      className="min-w-0 flex shrink-0 -space-x-1.5 max-w-full"
+                      aria-hidden="true"
+                    >
+                      {p.swatches.map((hex) => (
+                        <span
+                          key={hex}
+                          style={{ backgroundColor: hex }}
+                          className="h-6 w-6 rounded-full border-2 border-outline"
+                        />
+                      ))}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-black">{p.label}</span>
+                      <span className="block text-xs font-bold text-muted">
+                        {active ? "In use" : "Tap to apply"}
+                      </span>
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
+          </section>
         </div>
-      </section>
-      <SoundControl />
-      <InstallApp />
-      <section className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
-        <div className="min-w-0 flex items-center gap-2 max-w-full">
-          <Headset size={22} weight="duotone" aria-hidden="true" />
-          <h2 className="text-2xl font-black">Customer support and legal</h2>
-        </div>
-        <p className="mt-2 text-sm font-bold text-muted">
-          Get in touch with the CodeCanvas team or review the policies for using the service.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          <ButtonLink
-            variant="secondary"
-            size="small"
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="no-underline"
-          >
-            Contact support
-          </ButtonLink>
-          <LegalDocuments />
-        </div>
-      </section>
-      <section className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
-        <div className="min-w-0 flex items-center gap-2 max-w-full">
-          <Flask size={22} weight="duotone" aria-hidden="true" />
-          <h2 className="text-2xl font-black">Experimental</h2>
-        </div>
-        <p className="mt-1 text-sm font-bold text-muted">
-          Some of these settings are experimental and may change or be removed in the future. These
-          settings may also break the app or cause unexpected behavior.
-        </p>
-        <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-          <FluidTextControl />
-          <BoldTextControl />
-          <NoBordersControl />
-          <ScrollbarsControl />
-          <SoftEdgesControl />
-          <GlassThemeControl />
-          <HalloweenThemeControl />
-        </div>
-        <FontStyleControl />
-      </section>
-
-      {isLocalMode && (
-        <section className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
-          <div className="min-w-0 flex items-center gap-2 max-w-full">
-            <ArrowCounterClockwise size={22} weight="duotone" aria-hidden="true" />
-            <h2 className="text-2xl font-black">Demo data</h2>
-          </div>
-          <p className="mt-2 text-sm font-bold text-muted">
-            Clear locally stored projects, likes, feedback, and Feed posts on this browser. Your
-            account stays signed in.
-          </p>
-          {!armReset ? (
+        <aside className="space-y-6 lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
+          <SoundControl />
+          <InstallApp />
+          <section className="toon-card bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+            <div className="min-w-0 flex items-center gap-2 max-w-full">
+              <Headset size={22} weight="duotone" aria-hidden="true" />
+              <h2 className="text-2xl font-black">Customer support</h2>
+            </div>
+            <p className="mt-2 text-sm font-bold text-muted">
+              Get in touch with the CodeCanvas team if you need help or want to report an issue.
+            </p>
+            <ButtonLink
+              variant="secondary"
+              size="small"
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="mt-4 no-underline"
+            >
+              Contact support
+            </ButtonLink>
+          </section>
+          <section className="toon-card bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+            <div className="min-w-0 flex items-center gap-2 max-w-full">
+              <Scales size={22} weight="duotone" aria-hidden="true" />
+              <h2 className="text-2xl font-black">Legal and licensing</h2>
+            </div>
+            <p className="mt-2 text-sm font-bold text-muted">
+              CodeCanvas is released under the BSD 3-Clause License. It allows redistribution and
+              modification, including commercial use, when the license conditions and notices are
+              preserved.
+            </p>
+            <div className="mt-4">
+              <LegalDocuments />
+            </div>
+          </section>
+          <section className="toon-card bg-panel p-6">
+            <div className="min-w-0 flex items-center gap-2 max-w-full">
+              <Flask size={22} weight="duotone" aria-hidden="true" />
+              <h2 className="text-xl font-black">Experimental</h2>
+            </div>
+            <p className="mt-2 text-sm font-bold text-muted">
+              Try optional interface experiments. These settings may change or be removed.
+            </p>
             <Button
-              variant="surface"
+              variant="outline"
               size="small"
               type="button"
-              onClick={() => setArmReset(true)}
               className="mt-4"
+              onClick={() => setExperimentalOpen(true)}
+              aria-haspopup="dialog"
             >
-              Reset demo data
+              Open experiments
             </Button>
-          ) : (
-            <div role="alert" className="mt-4 rounded-xl border-2 border-dashed border-divider p-3">
-              <p className="text-sm font-black">Clear all local projects and activity?</p>
-              <div className="min-w-0 mt-3 flex flex-wrap gap-3 max-w-full">
-                <Button variant="danger" size="small" type="button" onClick={resetDemo}>
-                  Yes, reset it
-                </Button>
+          </section>
+
+          {isLocalMode && (
+            <section className="toon-card bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+              <div className="min-w-0 flex items-center gap-2 max-w-full">
+                <ArrowCounterClockwise size={22} weight="duotone" aria-hidden="true" />
+                <h2 className="text-2xl font-black">Demo data</h2>
+              </div>
+              <p className="mt-2 text-sm font-bold text-muted">
+                Clear locally stored projects, likes, feedback, and Feed posts on this browser. Your
+                account stays signed in.
+              </p>
+              {!armReset ? (
                 <Button
                   variant="surface"
                   size="small"
                   type="button"
-                  onClick={() => setArmReset(false)}
+                  onClick={() => setArmReset(true)}
+                  className="mt-4"
                 >
-                  Keep it
+                  Reset demo data
                 </Button>
-              </div>
-            </div>
+              ) : (
+                <div
+                  role="alert"
+                  className="mt-4 rounded-xl border-2 border-dashed border-divider p-3"
+                >
+                  <p className="text-sm font-black">Clear all local projects and activity?</p>
+                  <div className="min-w-0 mt-3 flex flex-wrap gap-3 max-w-full">
+                    <Button variant="destructive" size="small" type="button" onClick={resetDemo}>
+                      Yes, reset it
+                    </Button>
+                    <Button
+                      variant="surface"
+                      size="small"
+                      type="button"
+                      onClick={() => setArmReset(false)}
+                    >
+                      Keep it
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </section>
           )}
-        </section>
+        </aside>
+      </div>
+      {experimentalOpen && (
+        <Modal
+          id="experimental-settings"
+          title="Experimental settings"
+          description="Optional interface experiments. Changes apply immediately and may change over time."
+          onClose={() => setExperimentalOpen(false)}
+        >
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+            <FluidTextControl />
+            <BoldTextControl />
+            <NoBordersControl />
+            <ScrollbarsControl />
+            <SoftEdgesControl />
+            <GlassThemeControl />
+            <HalloweenThemeControl />
+          </div>
+          <FontStyleControl />
+        </Modal>
       )}
-    </div>
+    </>
   );
 }

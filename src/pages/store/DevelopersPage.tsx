@@ -65,7 +65,7 @@ export default function DevelopersPage({
             value={role}
             onChange={(value) => setRole(value as AccountRole | "All")}
             options={[...roles]}
-            triggerVariant="minimal"
+            triggerVariant="ghost"
             mobileIcon={<SlidersHorizontal size={20} weight="duotone" aria-hidden="true" />}
           />
         </div>

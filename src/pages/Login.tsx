@@ -93,7 +93,7 @@ function GoogleContinueButton({
       type="button"
       onClick={() => login()}
       disabled={disabled}
-      className="min-w-0 flex w-full items-center justify-center gap-3 rounded-2xl bg-google-button px-5 py-3.5 text-base font-semibold text-metal-highlight transition hover:bg-black disabled:opacity-60"
+      className="min-w-0 flex w-full items-center justify-center gap-3 rounded-xl bg-google-button px-5 py-3.5 text-base font-semibold text-metal-highlight transition hover:bg-black disabled:opacity-60"
     >
       <GoogleMark />
       {disabled ? "Connecting…" : "Continue with Google"}
@@ -316,7 +316,7 @@ export default function Login() {
             Discover creations and connect with the CodeCanvas community.
           </p>
         </div>
-        <div className="toon-card toon-paper bg-surface p-4 pt-10 sm:p-7 sm:p-9 sm:pt-11">
+        <div className="toon-card toon-paper bg-surface p-4 pt-10 sm:p-9 sm:pt-11">
           <div className="min-w-0 mb-6 flex items-center justify-between max-w-full">
             <h2 className="text-2xl font-black">
               {mode === "signup" ? "Create account" : "Sign in"}
@@ -355,7 +355,7 @@ export default function Login() {
                   type="button"
                   onClick={() => void supabaseGoogle()}
                   disabled={googleBusy || busy}
-                  className="min-w-0 flex w-full items-center justify-center gap-3 rounded-2xl bg-google-button px-5 py-3.5 text-base font-semibold text-metal-highlight transition hover:bg-black disabled:opacity-60"
+                  className="min-w-0 flex w-full items-center justify-center gap-3 rounded-xl bg-google-button px-5 py-3.5 text-base font-semibold text-metal-highlight transition hover:bg-black disabled:opacity-60"
                 >
                   <GoogleMark />
                   {googleBusy ? "Connecting…" : "Continue with Google"}
@@ -405,7 +405,7 @@ export default function Login() {
             {mode === "signup" && (
               <>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-black">Full name</span>
+                  <span className="mb-2 block text-xs font-black">NAME</span>
                   <Input
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}

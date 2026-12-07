@@ -4,14 +4,13 @@ import { cacheHasPassword } from "../../utils/viewerCache";
 
 type Props = Pick<
   StoreController,
-  "hasPassword" | "myProfile" | "setHasPassword" | "setProfileTick" | "setPwSnoozed" | "user"
+  "hasPassword" | "myProfile" | "setHasPassword" | "setPwSnoozed" | "user"
 >;
 
 export default function SettingsPage({
   hasPassword,
   myProfile,
   setHasPassword,
-  setProfileTick,
   setPwSnoozed,
   user,
 }: Props) {
@@ -20,7 +19,6 @@ export default function SettingsPage({
       <section>
         <SettingsView
           profile={myProfile}
-          onChanged={() => setProfileTick((t) => t + 1)}
           hasPassword={hasPassword}
           onPasswordUpdated={() => {
             if (user) cacheHasPassword(user.id, true);

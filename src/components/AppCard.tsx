@@ -122,7 +122,7 @@ export default function AppCard({
         pressPos.current = { x: e.clientX, y: e.clientY };
       }}
       onClick={openFromCard}
-      className={`app-card toon-card bg-panel flex w-full min-w-0 cursor-pointer flex-col ${layout === "list" ? "p-3 sm:p-4" : "toon-paper max-w-sm flex-[1_1_18rem] p-3"}`}
+      className={`app-card toon-card bg-panel flex w-full min-w-0 cursor-pointer flex-col ${layout === "list" ? "p-3 sm:p-4" : "max-w-sm flex-[1_1_18rem] p-3"}`}
     >
       {layout === "grid" && (
         <Button

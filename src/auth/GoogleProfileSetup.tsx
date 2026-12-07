@@ -62,12 +62,12 @@ export default function GoogleProfileSetup({
           aria-label="Account setup progress"
           className="mb-6 grid grid-cols-2 gap-3 text-sm font-black"
         >
-          <li className="flex items-center gap-2 rounded-2xl border-2 border-outline bg-secondary px-3 py-3">
+          <li className="flex items-center gap-2 rounded-xl border-2 border-outline bg-secondary px-3 py-3">
             <Check size={20} weight="bold" aria-hidden="true" /> Google connected
           </li>
           <li
             aria-current="step"
-            className="flex items-center gap-2 rounded-2xl border-2 border-outline bg-primary px-3 py-3 text-primary-foreground"
+            className="flex items-center gap-2 rounded-xl border-2 border-outline bg-primary px-3 py-3 text-primary-foreground"
           >
             <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-current text-xs">
               2
@@ -95,8 +95,8 @@ export default function GoogleProfileSetup({
           <div className="mb-6 flex items-center gap-3 rounded-2xl border-2 border-dashed border-divider p-4">
             <Avatar name={fullName.trim() || "You"} color="mint" />
             <div className="min-w-0">
-              <p className="break-words font-black">{fullName.trim() || "Your full name"}</p>
-              <p className="break-words text-sm font-bold text-primary">
+              <p className="wrap-break-word font-black">{fullName.trim() || "Your full name"}</p>
+              <p className="wrap-break-word text-sm font-bold text-primary">
                 @{username.trim() || "your-username"}
               </p>
               <p className="mt-1 text-xs text-muted">
@@ -107,7 +107,7 @@ export default function GoogleProfileSetup({
           <form onSubmit={(event) => void submit(event)} className="space-y-5" aria-busy={busy}>
             <fieldset disabled={busy || leaving} className="space-y-5">
               <label className="block">
-                <span className="mb-2 block text-sm font-black">Full name</span>
+                <span className="mb-2 block text-xs font-black">NAME</span>
                 <Input
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
@@ -159,7 +159,7 @@ export default function GoogleProfileSetup({
           </form>
         </section>
         <div className="mt-6 text-center text-sm text-muted">
-          <p className="break-words">
+          <p className="wrap-break-word">
             Connected as <span className="font-bold">{email}</span>
           </p>
           <Button

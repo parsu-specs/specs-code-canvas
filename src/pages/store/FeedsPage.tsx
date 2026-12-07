@@ -207,16 +207,7 @@ export default function FeedsPage({
         <section id="feeds" className="mx-auto w-full min-w-0 max-w-2xl scroll-mt-6">
           <div className="min-w-0">
             <form onSubmit={(e) => void postFeedPost(e)}>
-              <h3 className="flex min-w-0 items-center gap-2 text-base font-black">
-                <Newspaper
-                  size={20}
-                  weight="duotone"
-                  className="shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                Share with the community
-              </h3>
-              <div className="mt-2">
+              <div>
                 <label htmlFor="feed-post-body" className="sr-only">
                   What's on your mind?
                 </label>

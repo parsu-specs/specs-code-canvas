@@ -159,7 +159,7 @@ export default function MentionInput({
           id={listId}
           role="listbox"
           aria-label="Developer suggestions"
-          className={`scrollbar-minimal absolute inset-x-0 z-30 max-h-64 overflow-y-auto rounded-xl border-[3px] border-outline bg-surface p-1.5 shadow-[4px_4px_0_var(--color-outline)] ${suggestionsPlacement === "above" ? "bottom-full mb-1" : "top-full mt-1"}`}
+          className={`scrollbar-minimal absolute inset-x-0 z-30 max-h-64 overflow-y-auto rounded-xl border-2 border-outline bg-surface p-1.5 shadow-toon-control ${suggestionsPlacement === "above" ? "bottom-full mb-1" : "top-full mt-1"}`}
         >
           {suggestions.map((p, i) => (
             <li id={`${listId}-${i}`} key={p.id} role="option" aria-selected={i === activeIndex}>

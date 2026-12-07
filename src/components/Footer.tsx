@@ -1,9 +1,9 @@
-import { ButtonLink } from "./Button";
+import { ButtonLink, RouterButtonLink } from "./Button";
 import LegalDocuments from "./LegalDocuments";
 import Brand from "./Brand";
 import { useAuth } from "../auth/authContext";
 import { APP_INFO, CONTACT_EMAIL, ORGANIZATION } from "../data/team";
-import { ROUTES, isProtectedRoute, navigateInternalLink } from "../pages/routes";
+import { ROUTES, isProtectedRoute } from "../pages/routes";
 
 const exploreLinks = [
   { label: "Home", href: ROUTES.home },
@@ -24,7 +24,7 @@ export default function Footer() {
   return (
     <footer
       data-safe-area-footer=""
-      className="mt-16 border-t-2 border-dashed border-brand-foreground/25 bg-brand-surface pb-[var(--app-bottom-inset)] text-brand-foreground"
+      className="mt-16 border-t-2 border-dashed border-brand-foreground/25 bg-brand-surface pb-(--app-bottom-inset) text-brand-foreground"
     >
       <div className="min-w-0 mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)_minmax(0,1fr)] lg:px-10">
         <div>
@@ -38,14 +38,9 @@ export default function Footer() {
           <ul className="mt-3 space-y-2">
             {visibleLinks.map((link) => (
               <li key={link.href}>
-                <ButtonLink
-                  variant="plain"
-                  href={link.href}
-                  onClick={navigateInternalLink}
-                  className="text-sm font-black underline-offset-4 hover:underline"
-                >
+                <RouterButtonLink variant="link-light" to={link.href} className="text-sm">
                   {link.label}
-                </ButtonLink>
+                </RouterButtonLink>
               </li>
             ))}
           </ul>
@@ -56,9 +51,9 @@ export default function Footer() {
             Suggestions, concerns, or bug reports — we read everything.
           </p>
           <ButtonLink
-            variant="plain"
+            variant="link-light"
             href={`mailto:${CONTACT_EMAIL}`}
-            className="mt-2 inline-block break-all text-sm font-black underline decoration-2 underline-offset-4"
+            className="mt-2 break-all text-sm"
           >
             {CONTACT_EMAIL}
           </ButtonLink>
@@ -71,7 +66,7 @@ export default function Footer() {
           </span>
           <div className="flex flex-wrap items-center gap-4">
             <span>A home for what you build.</span>
-            <LegalDocuments size="xs" />
+            <LegalDocuments size="xs" linkVariant="link-light" />
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import type { StoreController } from "./useStoreController";
 type Props = Pick<
   StoreController,
   | "loadApps"
+  | "goBack"
   | "openProfile"
   | "profilesLookup"
   | "projectEdit"
@@ -18,6 +19,7 @@ type Props = Pick<
 >;
 
 export default function ProjectPage({
+  goBack,
   loadApps,
   openProfile,
   profilesLookup,
@@ -40,21 +42,13 @@ export default function ProjectPage({
             currentUser={user ?? null}
             profiles={profilesLookup}
             startEditing={projectEdit}
-            onBack={() => {
-              window.history.pushState({}, "", ROUTES.discover);
-              setView("discover");
-              setSelectedAppId(null);
-              setProjectEdit(false);
-            }}
+            onBack={() => goBack(ROUTES.discover)}
             onOpenProfile={openProfile}
             trophies={trophies}
             projectTrophies={projectTrophies}
             onChanged={() => void loadApps()}
             onDeleted={() => {
-              window.history.pushState({}, "", ROUTES.discover);
-              setView("discover");
-              setSelectedAppId(null);
-              setProjectEdit(false);
+              goBack(ROUTES.discover);
               void loadApps();
             }}
           />

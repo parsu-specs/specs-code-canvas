@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -17,14 +18,26 @@ export type ButtonVariant =
   | "secondary"
   | "surface"
   | "danger"
+  | "destructive"
   | "outline"
   | "outline-flat"
   | "ghost"
+  | "link-accent"
+  | "link-muted"
+  | "link-light"
+  | "link-dark"
   | "filter"
   | "vote"
   | "text";
 
-type ButtonSize = "default" | "small" | "compact" | "compact-icon";
+export type ButtonSize =
+  | "small"
+  | "medium"
+  | "large"
+  // Legacy sizes remain supported while callers migrate to the stable scale.
+  | "default"
+  | "compact"
+  | "compact-icon";
 
 type ButtonStyleProps = {
   variant?: ButtonVariant;
@@ -53,25 +66,36 @@ const commonClasses =
 
 const variantClasses: Record<ButtonVariant, string> = {
   avatar:
-    "shrink-0 rounded-full border-0 bg-transparent p-0 leading-none transition-[translate,box-shadow,filter] duration-100 ease-out enabled:hover:-translate-y-1 enabled:hover:shadow-[0_4px_0_var(--color-outline)] enabled:active:translate-y-0 enabled:active:shadow-none enabled:active:brightness-90 data-[touch-pressed=true]:translate-y-0 data-[touch-pressed=true]:shadow-none data-[touch-pressed=true]:brightness-90 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60",
+    "shrink-0 rounded-full border-0 bg-transparent p-0 leading-none transition-[translate,box-shadow,filter] duration-100 ease-out enabled:hover:-translate-y-1 enabled:hover:shadow-toon-control enabled:active:translate-y-0 enabled:active:shadow-none enabled:active:brightness-90 data-[touch-pressed=true]:translate-y-0 data-[touch-pressed=true]:shadow-none data-[touch-pressed=true]:brightness-90 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60",
   icon: "shrink-0 rounded-full border-2 border-outline bg-surface transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60",
-  menu: "w-full justify-start rounded-2xl px-3 py-2 text-left text-sm hover:bg-background disabled:cursor-not-allowed disabled:opacity-60",
+  menu: "w-full justify-start rounded-xl px-3 py-2 text-left text-sm hover:bg-background disabled:cursor-not-allowed disabled:opacity-60",
   plain:
     "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
-  primary: "rounded-2xl border-[3px] border-outline bg-primary text-primary-foreground",
+  primary: "rounded-xl border-[3px] border-outline bg-primary text-primary-foreground",
   minimal:
-    "cursor-pointer rounded-2xl border-0 bg-transparent text-primary disabled:cursor-default disabled:text-muted",
-  secondary: "rounded-2xl border-[3px] border-outline bg-secondary text-foreground",
-  surface: "rounded-2xl border-[3px] border-outline bg-surface text-inherit",
-  danger: "rounded-2xl border-[3px] border-outline bg-danger text-primary-foreground",
+    "cursor-pointer rounded-xl border-0 bg-transparent text-primary disabled:cursor-default disabled:text-muted",
+  secondary:
+    "rounded-xl border-2 border-outline bg-secondary text-foreground transition-colors hover:brightness-95 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-60",
+  surface:
+    "rounded-xl border-2 border-outline bg-surface text-foreground transition-colors hover:bg-background active:brightness-95 disabled:cursor-not-allowed disabled:opacity-60",
+  danger: "rounded-xl border-[3px] border-outline bg-danger text-primary-foreground",
+  destructive: "rounded-xl border-[3px] border-outline bg-danger text-primary-foreground",
   outline:
-    "rounded-2xl border-2 border-outline bg-transparent px-3 py-2 text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60",
+    "rounded-xl border-2 border-outline bg-transparent px-3 py-2 text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60",
   "outline-flat":
-    "rounded-2xl border-2 border-outline bg-transparent text-foreground transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60",
+    "rounded-xl border-2 border-outline bg-transparent text-foreground transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60",
   ghost:
     "text-sm decoration-2 transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-60",
+  "link-accent":
+    "text-primary underline decoration-2 underline-offset-4 hover:text-foreground active:opacity-70",
+  "link-muted":
+    "text-muted underline decoration-2 underline-offset-4 hover:text-foreground active:opacity-70",
+  "link-light":
+    "text-brand-foreground underline decoration-2 underline-offset-4 hover:opacity-80 active:opacity-70",
+  "link-dark":
+    "text-foreground underline decoration-2 underline-offset-4 hover:text-primary active:opacity-70",
   filter:
-    "rounded-2xl border-2 border-outline bg-transparent text-foreground transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-selected:bg-primary aria-selected:text-primary-foreground aria-selected:hover:bg-primary hover:bg-background disabled:cursor-not-allowed disabled:opacity-60",
+    "rounded-xl border-2 border-outline bg-transparent text-foreground transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-selected:bg-primary aria-selected:text-primary-foreground aria-selected:hover:bg-primary hover:bg-background disabled:cursor-not-allowed disabled:opacity-60",
   vote: "gap-1 transition-colors hover:text-primary aria-pressed:text-vote aria-pressed:hover:text-vote disabled:cursor-not-allowed disabled:opacity-60",
   text: "inline border-0 bg-transparent p-0 font-inherit text-inherit transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-60",
 };
@@ -110,7 +134,9 @@ const raisedSideClasses = [
   "top-1",
   "left-1",
 
-  "rounded-[20px]",
+  "rounded-2xl",
+  "rounded-tr-[1rem]",
+  "rounded-bl-[1rem]",
   "border-[3px]",
   "border-outline",
   "bg-outline",
@@ -121,14 +147,20 @@ const raisedSideClasses = [
 
   "group-hover:top-0",
   "group-hover:left-0",
-  "group-hover:rounded-tr-3xl",
-  "group-hover:rounded-bl-3xl",
-
+  "group-hover:rounded-tr-[1.25rem]",
+  "group-hover:rounded-bl-[1.25rem]",
+  "group-focus-visible:rounded-tr-[1.25rem]",
+  "group-focus-visible:rounded-bl-[1.25rem]",
   "group-active:top-2",
   "group-active:left-2",
 
   "group-data-[touch-pressed=true]:top-2",
   "group-data-[touch-pressed=true]:left-2",
+  "group-data-[touch-pressed=true]:rounded-tr-2xl",
+  "group-data-[touch-pressed=true]:rounded-bl-2xl",
+
+  "group-active:rounded-tr-2xl",
+  "group-active:rounded-bl-2xl",
 
   "group-disabled:top-2",
   "group-disabled:left-2",
@@ -175,7 +207,7 @@ const raisedFaceClasses = [
   "group-disabled:brightness-100",
 ].join(" ");
 
-const raisedVariants = new Set<ButtonVariant>(["primary", "secondary", "surface", "danger"]);
+const raisedVariants = new Set<ButtonVariant>(["primary", "danger", "destructive"]);
 
 // Keep quick taps visible through the 100ms transition without delaying clicks.
 function useTouchPress<T extends HTMLElement>(props: HTMLAttributes<T>, enabled: boolean) {
@@ -220,17 +252,23 @@ function useTouchPress<T extends HTMLElement>(props: HTMLAttributes<T>, enabled:
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  default: "px-5 py-3",
-  small: "px-4 py-2 text-sm",
-  compact: "px-3 py-1 text-xs",
-  "compact-icon": "p-1 text-xs",
+  small: "min-h-9 px-3 text-sm",
+  medium: "min-h-11 px-4",
+  large: "min-h-[3.25rem] px-5 text-lg",
+  // Legacy sizes preserve the current visual footprint during migration.
+  default: "min-h-11 px-5 py-3",
+  compact: "min-h-8 px-3 py-1 text-xs",
+  "compact-icon": "size-8 p-1 text-xs",
 };
 
 const filterSizeClasses: Record<ButtonSize, string> = {
+  small: "min-h-9 px-3 py-1.5 text-sm",
+  medium: "min-h-11 px-3 py-2 text-sm",
+  large: "min-h-12 px-4 py-2.5",
+  // Legacy sizes preserve the current visual footprint during migration.
   default: "px-3 py-2 text-sm",
-  small: "px-3 py-1.5 text-sm",
-  compact: "px-2 py-1 text-xs",
-  "compact-icon": "p-1 text-xs",
+  compact: "min-h-8 px-2 py-1 text-xs",
+  "compact-icon": "size-8 p-1 text-xs",
 };
 
 function buttonClassName(
@@ -264,7 +302,17 @@ function buttonClassName(
 
   const sizeClass =
     variant === "icon"
-      ? ({ default: "p-2", small: "p-1.5", compact: "p-1", "compact-icon": "p-0.5" } as const)[size]
+      ? (
+          {
+            small: "size-9 p-1.5",
+            medium: "size-11 p-2",
+            large: "size-[3.25rem] p-2.5",
+            // Legacy sizes preserve the current visual footprint during migration.
+            default: "p-2",
+            compact: "size-8 p-1",
+            "compact-icon": "size-8 p-0.5",
+          } as const
+        )[size]
       : variant === "minimal"
         ? sizeClasses[size]
         : variant === "filter" || variant === "outline-flat"
@@ -273,7 +321,9 @@ function buttonClassName(
             ? size === "compact"
               ? "text-xs"
               : "text-sm"
-            : "";
+            : variant === "text" || variant === "ghost" || variant.startsWith("link-")
+              ? ""
+              : sizeClasses[size];
 
   return [
     variant === "text" ? commonClasses.replace("inline-flex", "inline") : commonClasses,
@@ -370,6 +420,31 @@ export function ButtonLink({
     >
       {buttonContents(variant, size, fullHeight, children)}
     </a>
+  );
+}
+
+type RouterButtonLinkProps = Omit<ButtonLinkProps, "href"> & { to: string };
+
+export function RouterButtonLink({
+  variant = "primary",
+  size = "default",
+  className,
+  fullWidth = false,
+  fullHeight = false,
+  children,
+  to,
+  ...props
+}: RouterButtonLinkProps) {
+  const touchPress = useTouchPress(props, raisedVariants.has(variant));
+  return (
+    <Link
+      {...props}
+      {...touchPress}
+      to={to}
+      className={buttonClassName(variant, size, className, fullWidth, fullHeight)}
+    >
+      {buttonContents(variant, size, fullHeight, children)}
+    </Link>
   );
 }
 

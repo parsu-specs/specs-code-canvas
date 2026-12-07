@@ -1,6 +1,60 @@
 @import "tailwindcss";
 @import "../experiments/scrollbars/scrollbars.css";
 
+.podium-metal-gold,
+.podium-metal-silver,
+.podium-metal-bronze {
+  --podium-sheen-edge: 0.04;
+  --podium-sheen-center: 0.32;
+  background-repeat: no-repeat;
+}
+
+.podium-metal-gold {
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent 22%,
+      rgb(255 255 255 / var(--podium-sheen-edge)) 38%,
+      rgb(255 255 255 / var(--podium-sheen-center)) 50%,
+      rgb(255 255 255 / var(--podium-sheen-edge)) 62%,
+      transparent 78%
+    ),
+    linear-gradient(var(--color-podium-gold), var(--color-podium-gold));
+}
+
+.podium-metal-silver {
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent 22%,
+      rgb(255 255 255 / var(--podium-sheen-edge)) 38%,
+      rgb(255 255 255 / var(--podium-sheen-center)) 50%,
+      rgb(255 255 255 / var(--podium-sheen-edge)) 62%,
+      transparent 78%
+    ),
+    linear-gradient(var(--color-podium-silver), var(--color-podium-silver));
+}
+
+.podium-metal-bronze {
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent 22%,
+      rgb(255 255 255 / var(--podium-sheen-edge)) 38%,
+      rgb(255 255 255 / var(--podium-sheen-center)) 50%,
+      rgb(255 255 255 / var(--podium-sheen-edge)) 62%,
+      transparent 78%
+    ),
+    linear-gradient(var(--color-podium-bronze), var(--color-podium-bronze));
+}
+
+:root[data-mode="dark"] .podium-metal-gold,
+:root[data-mode="dark"] .podium-metal-silver,
+:root[data-mode="dark"] .podium-metal-bronze {
+  --podium-sheen-edge: 0.012;
+  --podium-sheen-center: 0.1;
+}
+
 #app-splash {
   position: fixed;
   top: 0;
@@ -229,6 +283,45 @@ html[data-native-splash] #app-splash svg {
   }
 }
 
+/* Anchored dropdowns share the same retained mount as mobile sheets, so opening
+   and closing remain visible instead of snapping out of the portal. */
+@media (width >= 48rem) {
+  [data-dropdown-panel][data-dropdown-state="open"] {
+    animation: dropdown-popover-in 150ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    transform-origin: top center;
+  }
+
+  [data-dropdown-panel][data-dropdown-state="closing"] {
+    animation: dropdown-popover-out 120ms ease-in both;
+    pointer-events: none;
+  }
+}
+
+@keyframes dropdown-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdown-popover-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.2rem) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-dropdown-panel][data-dropdown-state="open"],
+  [data-dropdown-panel][data-dropdown-state="closing"] {
+    animation: none;
+  }
+}
+
 body:has([data-dropdown-portal]) {
   overflow: hidden;
 
@@ -272,8 +365,8 @@ body:has([data-dropdown-portal]) {
   --color-bronze-dark: #6e3f1d;
   --color-bronze-glow: rgba(208, 138, 74, 0.55);
   --color-podium-gold: #f7de6b;
-  --color-podium-silver: #dde3ea;
-  --color-podium-bronze: #eac39e;
+  --color-podium-silver: #c5cfdd;
+  --color-podium-bronze: #d3935f;
 
   --color-primary: var(--palette-primary);
   --color-secondary: var(--palette-secondary);
@@ -309,6 +402,11 @@ body:has([data-dropdown-portal]) {
   --color-tape: rgb(255 216 77 / 72%);
   --color-tape-border: rgb(23 35 60 / 24%);
   --color-cover-stripe: rgb(255 255 255 / 28%);
+  --shadow-toon-card:
+    0 10px 24px -14px var(--color-ink-shadow), 0 3px 8px -5px var(--color-ink-shadow);
+  --shadow-toon-control:
+    0 5px 12px -8px var(--color-ink-shadow), 0 1px 3px -1px var(--color-ink-shadow);
+  --shadow-toon-pressed: 0 2px 4px -2px var(--color-ink-shadow);
 
   --font-sans: "Nunito", system-ui, sans-serif;
   --font-display: "Fredoka", "Nunito", sans-serif;
@@ -398,9 +496,11 @@ body:has([data-dropdown-portal]) {
   }
 
   .toon-card {
-    @apply rounded-2xl border-2 border-outline shadow-[4px_4px_0_var(--color-ink-shadow)] wrap-anywhere;
+    @apply rounded-2xl border-2 border-outline wrap-anywhere;
+    box-shadow: var(--shadow-toon-card);
   }
 
+  .toon-note,
   .toon-paper {
     position: relative;
     clip-path: polygon(
@@ -412,7 +512,7 @@ body:has([data-dropdown-portal]) {
     );
 
     &::before {
-      @apply absolute -top-[7px] left-1/2 z-2 h-[22px] w-[72px] -translate-x-1/2 -rotate-2 border border-tape-border bg-tape;
+      @apply absolute -top-1.75 left-1/2 z-2 h-5.5 w-18 -translate-x-1/2 -rotate-2 border border-tape-border bg-tape;
       content: "";
     }
   }
@@ -531,9 +631,9 @@ body:has([data-dropdown-portal]) {
   --color-brand-surface: #21192e;
   --color-brand-foreground: #edeaf3;
   --color-brand-accent: var(--color-primary);
-  --color-podium-gold: #494025;
-  --color-podium-silver: #353e50;
-  --color-podium-bronze: #49372b;
+  --color-podium-gold: #5a491b;
+  --color-podium-silver: #3e4859;
+  --color-podium-bronze: #593b27;
   --color-trophy-gold: #f5d76e;
   --color-trophy-silver: #dce4f1;
   --color-trophy-bronze: #efb27a;
@@ -563,6 +663,11 @@ body:has([data-dropdown-portal]) {
   --color-tape: rgb(186 148 39 / 60%);
   --color-tape-border: rgb(232 196 81 / 35%);
   --color-cover-stripe: rgb(255 255 255 / 7%);
+  --shadow-toon-card:
+    0 10px 24px -14px var(--color-ink-shadow), 0 3px 8px -5px var(--color-ink-shadow);
+  --shadow-toon-control:
+    0 5px 12px -8px var(--color-ink-shadow), 0 1px 3px -1px var(--color-ink-shadow);
+  --shadow-toon-pressed: 0 2px 4px -2px var(--color-ink-shadow);
 }
 
 /* Compatibility for color identifiers stored in existing profiles and projects. */

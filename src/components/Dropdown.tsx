@@ -12,7 +12,7 @@ export type DropdownProps = {
   label: string;
   placeholder?: string;
   disabled?: boolean;
-  triggerVariant?: "default" | "minimal";
+  triggerVariant?: "default" | "ghost" | "minimal";
   /** Show beside the label from md upward; use alone at the default breakpoint. */
   mobileIcon?: ReactNode;
 } & (
@@ -134,6 +134,7 @@ export default function Dropdown(props: DropdownProps) {
       >
         <div
           data-dropdown-panel=""
+          data-dropdown-state={sheet.closing ? "closing" : "open"}
           role="dialog"
           aria-modal={centered ? true : undefined}
           aria-label={label}
@@ -217,7 +218,10 @@ export default function Dropdown(props: DropdownProps) {
               return (
                 <li key={option.value} role={variant === "checkbox" ? undefined : "presentation"}>
                   {variant === "checkbox" ? (
-                    <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm font-black hover:bg-background focus-within:bg-background md:min-h-0">
+                    <label
+                      data-selected={isSelected || undefined}
+                      className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm font-black transition-colors hover:bg-background focus-within:bg-background active:bg-primary active:text-primary-foreground data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary md:min-h-0"
+                    >
                       <Checkbox checked={isSelected} onChange={() => pick(option.value)} />
                       <span className="flex-1 truncate">{option.label}</span>
                     </label>
@@ -229,7 +233,8 @@ export default function Dropdown(props: DropdownProps) {
                       tabIndex={-1}
                       onClick={() => pick(option.value)}
                       className={
-                        "min-h-11 focus:bg-background md:min-h-0 " +
+                        "min-h-11 transition-colors focus:bg-background focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-0 active:bg-primary active:text-primary-foreground md:min-h-0 " +
+                        "aria-selected:bg-primary/10 aria-selected:text-primary aria-selected:hover:bg-primary/15 " +
                         (isSelected ? "text-primary" : "text-foreground")
                       }
                     >
@@ -265,7 +270,7 @@ export default function Dropdown(props: DropdownProps) {
     <div className={"min-w-0 max-w-full " + (mobileIcon ? "w-11 md:w-full" : "w-full")}>
       <Button
         ref={buttonRef}
-        variant="plain"
+        variant="surface"
         disabled={disabled}
         aria-label={
           label + ": " + (selected.map((option) => option.label).join(", ") || placeholder)
@@ -283,10 +288,18 @@ export default function Dropdown(props: DropdownProps) {
         }}
         className={getInputClassName(
           triggerVariant,
-          "flex cursor-pointer items-center gap-2 py-2 text-left text-sm font-black " +
+          "flex cursor-pointer items-center gap-2 py-3 text-left text-base font-medium " +
+            (triggerVariant === "ghost"
+              ? "bg-transparent hover:bg-background active:bg-background focus-visible:bg-background "
+              : "bg-surface hover:bg-surface active:bg-surface focus-visible:bg-surface ") +
+            "focus-visible:ring-primary/50 aria-expanded:border-primary " +
+            (triggerVariant === "ghost"
+              ? "aria-expanded:bg-background "
+              : "aria-expanded:bg-surface ") +
+            "aria-expanded:ring-4 aria-expanded:ring-primary/50 active:border-primary active:ring-4 active:ring-primary/50 " +
             (mobileIcon
               ? "h-11 justify-center px-2 md:h-auto md:justify-start " +
-                (triggerVariant === "minimal" ? "md:px-3" : "md:px-4")
+                (triggerVariant === "minimal" ? "md:px-2" : "md:px-3")
               : ""),
         )}
       >
@@ -305,7 +318,7 @@ export default function Dropdown(props: DropdownProps) {
         </span>
         <CaretDown
           size={18}
-          weight="bold"
+          weight="duotone"
           aria-hidden="true"
           className={
             "shrink-0 text-muted transition-transform " +

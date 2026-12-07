@@ -19,7 +19,7 @@ export default function InstallApp() {
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   return (
-    <section className="toon-card toon-paper bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
+    <section className="toon-card toon-note bg-panel p-6 pt-10 sm:p-8 sm:pt-12">
       <div className="flex items-center gap-2">
         <DownloadSimple size={22} weight="duotone" aria-hidden="true" />
         <h2 className="text-2xl font-black">Install CodeCanvas</h2>

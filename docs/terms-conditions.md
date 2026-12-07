@@ -42,6 +42,12 @@ Some features require an internet connection. Your network or mobile provider ma
 
 The CodeCanvas application, its branding, and materials provided by its operator are protected by applicable intellectual-property laws. These terms give you permission to use the service for its intended purpose; they do not grant ownership of the application or a right to use SPECS or CodeCanvas marks except as permitted by us. Do not copy, modify, reverse engineer, or redistribute the application except where applicable law permits or we authorize it.
 
+## Application license
+
+The CodeCanvas application is released under the **BSD 3-Clause License**. That license permits redistribution and modification, including commercial and closed-source derivatives, provided that its copyright notice, license conditions, and disclaimer are retained and the contributors are not used to endorse derived products without permission. It does not grant permission to use SPECS or CodeCanvas trademarks, and it does not replace the separate rights or obligations that apply to user-submitted content, third-party services, dependencies, fonts, icons, or other assets.
+
+The complete license text is included with the CodeCanvas source distribution.
+
 ## Suspension and termination
 
 You may stop using CodeCanvas at any time. We may suspend or end access where reasonably necessary for security, legal compliance, service integrity, or a material breach of these terms. Where appropriate and lawful, we will provide notice and an opportunity to address a breach. Termination does not remove rights or obligations that arose before termination, nor does it automatically delete data retained by a backend provider or in backups. Contact us to request account or data deletion.

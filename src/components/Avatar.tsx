@@ -10,7 +10,7 @@ type AvatarProps = {
 };
 
 const sizes = {
-  sm: "h-8 w-8 text-xs",
+  sm: "h-8 w-8 shrink-0 text-xs",
   md: "h-14 w-14 text-lg",
   lg: "h-20 w-20 text-2xl",
   xl: "h-32 w-32 text-4xl",
