@@ -115,7 +115,7 @@ export default function Store() {
         </div>
         <nav
           data-app-bottom-nav=""
-          className="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4.5rem+var(--app-bottom-inset))] grid-cols-4 gap-1 border-t-2 border-outline bg-brand-surface p-2 pb-[calc(0.5rem+var(--app-bottom-inset))] sm:gap-2 lg:static lg:mt-12 lg:flex lg:h-auto lg:shrink-0 lg:flex-col lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 lg:pr-1 max-w-full"
+          className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 gap-1 border-t-2 border-outline bg-brand-surface p-2 sm:gap-2 lg:static lg:mt-12 lg:flex lg:h-auto lg:shrink-0 lg:flex-col lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 lg:pr-1 max-w-full"
           aria-label="Main navigation"
         >
           <RouterButtonLink
@@ -505,7 +505,10 @@ export default function Store() {
             </div>
           </div>
         </header>
-        <div className="min-w-0 max-w-full px-4 pb-[calc(5.75rem+var(--app-bottom-inset))] pt-[calc(var(--spacing-header)+1.5rem)] sm:px-8 sm:pb-[calc(6.25rem+var(--app-bottom-inset))] sm:pt-[calc(var(--spacing-header)+2rem)] lg:ml-sidebar lg:p-10 lg:pt-[calc(var(--spacing-header)+2.5rem)]">
+        <div
+          data-app-content=""
+          className="min-w-0 max-w-full px-4 pt-[calc(var(--spacing-header)+1.5rem)] sm:px-8 sm:pt-[calc(var(--spacing-header)+2rem)] lg:ml-sidebar lg:p-10 lg:pt-[calc(var(--spacing-header)+2.5rem)]"
+        >
           {(pageTitle || pageDescription) && (
             <header id="discover" className="mx-auto max-w-6xl scroll-mt-5">
               <div className="min-w-0 flex flex-wrap items-center justify-between gap-3 max-w-full">

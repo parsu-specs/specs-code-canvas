@@ -88,18 +88,28 @@ html[data-native-splash] #app-splash svg {
 
 :root {
   --app-bottom-inset: env(safe-area-inset-bottom, 0px);
+  --app-bottom-nav-height: 4.5rem;
+  --app-bottom-nav-padding: 0.5rem;
 }
 
 @media (width < 64rem) {
   [data-app-bottom-nav],
   [data-startup-bottom-nav] {
-    /* Extend the bar surface to the viewport edge. Keep controls above native
-       navigation with padding inside the painted container. */
+    /* Paint the app surface through the native navigation area while keeping
+       interactive controls above it inside the safe-area padding. */
     bottom: 0;
-    height: calc(4.5rem + var(--app-bottom-inset));
-    padding-bottom: calc(0.5rem + var(--app-bottom-inset));
-    padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
-    padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+    height: calc(var(--app-bottom-nav-height) + var(--app-bottom-inset));
+    padding-top: var(--app-bottom-nav-padding);
+    padding-bottom: calc(var(--app-bottom-nav-padding) + var(--app-bottom-inset));
+    padding-left: max(var(--app-bottom-nav-padding), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--app-bottom-nav-padding), env(safe-area-inset-right, 0px));
+  }
+
+  [data-app-content] {
+    padding-bottom: calc(
+      var(--app-bottom-nav-height) + var(--app-bottom-nav-padding) + 0.75rem +
+        var(--app-bottom-inset)
+    );
   }
 }
 

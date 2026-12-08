@@ -30,7 +30,9 @@ export default function handler(request, response) {
   response.end(
     JSON.stringify({
       ...baseManifest,
-      theme_color: colors.primary,
+      // Supporting WebAPKs can make the native navigation area transparent;
+      // the app bottom navigation paints the safe-area surface underneath it.
+      theme_color: "transparent",
       background_color: colors.background,
       icons: [
         { src: icon("icon-192"), sizes: "192x192", type: "image/png", purpose: "any" },

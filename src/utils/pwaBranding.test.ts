@@ -43,7 +43,7 @@ it("publishes the device preference and network artwork before requesting a mani
   expect(document.querySelector('link[rel="manifest"]')).toBe(updated);
 });
 
-it("uses the resolved primary color for window chrome as palettes change", () => {
+it("uses a transparent window chrome color as palettes change", () => {
   const properties: Record<string, string> = {
     "--color-primary": "#2f6df6",
     "--color-brand-surface": "#2f6df6",
@@ -64,12 +64,12 @@ it("uses the resolved primary color for window chrome as palettes change", () =>
   });
   applyWindowColor(readPwaColors());
   expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content).toBe(
-    "#2f6df6",
+    "transparent",
   );
-  properties["--color-primary"] = "#c2a5f5";
+  properties["--color-brand-surface"] = "#21192e";
   applyWindowColor(readPwaColors());
   expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content).toBe(
-    "#c2a5f5",
+    "transparent",
   );
 });
 

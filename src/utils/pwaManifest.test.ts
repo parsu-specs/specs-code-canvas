@@ -27,7 +27,7 @@ it.each(Object.entries(themes))(
       id: "/",
       start_url: "/",
       scope: "/",
-      theme_color: colors.primary,
+      theme_color: "transparent",
       background_color: colors.background,
     });
     expect(manifest.icons).toHaveLength(3);
@@ -75,6 +75,6 @@ it.each([
   "cc_pwa_theme=__proto__",
   "cc_pwa_theme=../../secrets",
 ])("uses a safe default for %s", (cookie) => {
-  expect(requestManifest(cookie).manifest.theme_color).toBe(themes["candy-light"].primary);
+  expect(requestManifest(cookie).manifest.theme_color).toBe("transparent");
   expect(requestManifest(cookie).manifest.icons[0].src).toContain("/candy-light/");
 });

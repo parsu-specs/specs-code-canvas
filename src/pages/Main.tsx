@@ -78,7 +78,10 @@ function PageLoader({ store = false }: { store?: boolean }) {
             </div>
           </div>
           <div className="fixed inset-x-0 top-0 hidden h-header border-b-[3px] border-outline bg-panel lg:left-sidebar lg:block" />
-          <div className="px-4 pb-[calc(5.75rem+var(--app-bottom-inset))] pt-[calc(var(--spacing-header)+1.5rem)] sm:px-8 sm:pb-[calc(6.25rem+var(--app-bottom-inset))] sm:pt-[calc(var(--spacing-header)+2rem)] lg:ml-sidebar lg:p-10 lg:pt-[calc(var(--spacing-header)+2.5rem)]">
+          <div
+            data-app-content=""
+            className="px-4 pt-[calc(var(--spacing-header)+1.5rem)] sm:px-8 sm:pt-[calc(var(--spacing-header)+2rem)] lg:ml-sidebar lg:p-10 lg:pt-[calc(var(--spacing-header)+2.5rem)]"
+          >
             <div className="mx-auto max-w-6xl">
               {heading && (
                 <>
@@ -93,7 +96,7 @@ function PageLoader({ store = false }: { store?: boolean }) {
           </div>
           <div
             data-app-bottom-nav=""
-            className="fixed inset-x-0 bottom-0 h-[calc(4.5rem+var(--app-bottom-inset))] border-t-2 border-outline bg-brand-surface lg:hidden"
+            className="fixed inset-x-0 bottom-0 border-t-2 border-outline bg-brand-surface lg:hidden"
           />
         </SkeletonDelayContext.Provider>
       </LoadingRegion>
