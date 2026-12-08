@@ -17,10 +17,10 @@ export function readPwaColors() {
 
 export function applyWindowColor(colors: ReturnType<typeof readPwaColors>) {
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-    // Let supporting browsers draw the native navigation controls over the
-    // app's safe-area surface. Unsupported browsers ignore transparency and
-    // retain their platform-defined system navigation treatment.
-    meta.content = "transparent";
+    // Keep the browser/PWA status bar synchronized immediately when the theme
+    // changes. The installed manifest separately requests a transparent native
+    // navigation area where the platform supports it.
+    meta.content = colors.primary;
   });
 }
 
