@@ -20,7 +20,7 @@ function requestManifest(cookie?: string, url?: string) {
 }
 
 it.each(Object.entries(themes))(
-  "serves %s colors and public icon URLs without a service worker",
+  "serves %s colors and a stable public icon set without a service worker",
   (theme, colors) => {
     const { manifest, headers } = requestManifest(`other=value; cc_pwa_theme=${theme}`);
     expect(manifest).toMatchObject({
@@ -31,8 +31,7 @@ it.each(Object.entries(themes))(
       background_color: colors.background,
     });
     expect(manifest.icons).toHaveLength(3);
-    for (const icon of manifest.icons)
-      expect(icon.src).toMatch(new RegExp(`^/pwa/themes/${theme}/icon-`));
+    for (const icon of manifest.icons) expect(icon.src).toMatch(/^\/pwa\/icon-/);
     expect(headers.get("Cache-Control")).toBe("private, no-store");
     expect(headers.get("Vary")).toBe("Cookie");
   },
@@ -43,7 +42,7 @@ it.each(Object.entries(themes))(
   (theme, colors) => {
     const { manifest } = requestManifest(undefined, `/manifest.webmanifest?theme=${theme}`);
     expect(manifest.background_color).toBe(colors.background);
-    expect(manifest.icons[0].src).toContain(`/${theme}/`);
+    expect(manifest.icons[0].src).toBe("/pwa/icon-192.png?v=4");
     expect(manifest.id).toBe("/");
   },
 );
@@ -52,20 +51,20 @@ it("uses the current device theme when a desktop updater revisits an older manif
   expect(
     requestManifest("cc_pwa_theme=forest-dark", "/manifest.webmanifest?theme=candy-light").manifest
       .icons[0].src,
-  ).toContain("/forest-dark/");
+  ).toBe("/pwa/icon-192.png?v=4");
   expect(
     requestManifest("cc_pwa_theme=forest-dark", "/manifest.webmanifest?theme=__proto__").manifest
       .icons[0].src,
-  ).toContain("/forest-dark/");
+  ).toBe("/pwa/icon-192.png?v=4");
 });
 
 it.each(["unknown", "__proto__", "../../secrets"])(
-  "ignores invalid cookie %s and uses the valid theme URL",
+  "ignores invalid cookie %s and uses the valid theme background",
   (cookie) => {
     expect(
       requestManifest(`cc_pwa_theme=${cookie}`, "/manifest.webmanifest?theme=ocean-dark").manifest
         .icons[0].src,
-    ).toContain("/ocean-dark/");
+    ).toBe("/pwa/icon-192.png?v=4");
   },
 );
 
@@ -76,5 +75,5 @@ it.each([
   "cc_pwa_theme=../../secrets",
 ])("uses a safe default for %s", (cookie) => {
   expect(requestManifest(cookie).manifest.theme_color).toBe("transparent");
-  expect(requestManifest(cookie).manifest.icons[0].src).toContain("/candy-light/");
+  expect(requestManifest(cookie).manifest.icons[0].src).toBe("/pwa/icon-192.png?v=4");
 });

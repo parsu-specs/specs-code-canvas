@@ -36,14 +36,14 @@ export function initializePwaBranding() {
     const changed = lastTheme !== "";
     lastTheme = theme;
     document.cookie = `cc_pwa_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
-    const base = `/pwa/themes/${theme}`;
+    // Keep all installed-app artwork stable across palette and mode changes.
     const appleIcon = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
-    if (appleIcon) appleIcon.href = `${base}/icon-180.png?v=3`;
+    if (appleIcon) appleIcon.href = "/pwa/icon-180.png?v=4";
     document
       .querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]')
       .forEach((link) => {
         const filename = link.getAttribute("href")?.match(/splash-\d+-\d+\.png/)?.[0];
-        if (filename) link.href = `${base}/${filename}?v=3`;
+        if (filename) link.href = `/pwa/${filename}?v=4`;
       });
     const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
     if (manifest) {

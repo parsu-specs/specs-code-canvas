@@ -23,7 +23,9 @@ export default function handler(request, response) {
       ? requestedTheme
       : "candy-light";
   const colors = themes[theme];
-  const icon = (name) => `/pwa/themes/${theme}/${name}.png?v=3`;
+  // App identity icons are deliberately theme-neutral. Splash artwork and the
+  // manifest background can follow the selected theme without changing the icon.
+  const icon = (name) => `/pwa/${name}.png?v=4`;
   response.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
   response.setHeader("Cache-Control", "private, no-store");
   response.setHeader("Vary", "Cookie");

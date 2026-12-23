@@ -62,7 +62,7 @@ it("does not intercept API calls or writes", () => {
 it("leaves manifests and install icons on the network for native app updaters", () => {
   const { handlers, caches } = worker();
   const respondWith = vi.fn();
-  for (const path of ["/manifest.webmanifest", "/pwa/themes/forest-dark/icon-512.png?v=3"]) {
+  for (const path of ["/manifest.webmanifest", "/pwa/icon-512.png?v=4"]) {
     handlers.fetch({
       request: { method: "GET", destination: "", url: "https://codecanvas.example" + path },
       respondWith,

@@ -228,7 +228,7 @@ export default function FeedsPage({
                       <div className="flex min-w-0 items-center md:w-fit">
                         <Button
                           ref={projectLinkButtonRef}
-                          variant="secondary"
+                          variant="vote"
                           size="compact"
                           aria-haspopup="dialog"
                           aria-expanded={projectPickerOpen}

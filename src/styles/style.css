@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "../experiments/scrollbars/scrollbars.css";
 
+/* iOS zooms focused controls below 16px. Keep every editable native control
+   at the platform-safe minimum, including fields with smaller utility classes. */
+:root input,
+:root textarea,
+:root select {
+  font-size: 1rem;
+}
+
 .podium-metal-gold,
 .podium-metal-silver,
 .podium-metal-bronze {
@@ -74,7 +82,7 @@
   transition: opacity 320ms ease-out;
 }
 
-#app-splash svg {
+#app-splash img {
   display: block;
   width: clamp(5rem, 22vw, 8rem);
   height: auto;
@@ -82,7 +90,7 @@
 }
 
 /* Android already showed the installed app icon in its native launch screen. */
-html[data-native-splash] #app-splash svg {
+html[data-native-splash] #app-splash img {
   display: none;
 }
 

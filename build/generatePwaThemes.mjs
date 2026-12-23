@@ -1,5 +1,5 @@
 // Run with: node --experimental-strip-types build/generatePwaThemes.mjs
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { DARK_PALETTES } from "../src/utils/darkPalettes.ts";
 
 const css = readFileSync(new URL("../src/styles/style.css", import.meta.url), "utf8");
@@ -8,7 +8,7 @@ const declarations = (text) =>
     [...text.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]),
   );
 const base = declarations(css.match(/@theme\s*\{([\s\S]*?)\n\}/)[1]);
-const light = declarations(css.match(/:root\s*\{([\s\S]*?)\}/)[1]);
+const light = declarations(css.match(/:root\s*\{([\s\S]*?--palette-primary:[\s\S]*?)\n\}/)[1]);
 const dark = declarations(css.match(/:root\[data-mode="dark"\]\s*\{([\s\S]*?)\}/)[1]);
 const themes = {};
 for (const palette of Object.keys(DARK_PALETTES)) {
@@ -32,8 +32,7 @@ for (const palette of Object.keys(DARK_PALETTES)) {
     };
   }
 }
-const directory = new URL("../public/pwa/themes/", import.meta.url);
-mkdirSync(directory, { recursive: true });
+
 writeFileSync(
   new URL("../src/data/pwaThemes.json", import.meta.url),
   JSON.stringify(themes, null, 2) + "\n",

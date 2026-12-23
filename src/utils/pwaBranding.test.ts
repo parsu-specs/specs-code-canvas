@@ -30,11 +30,11 @@ it("publishes the device preference and network artwork before requesting a mani
   window.dispatchEvent(new Event("cc:appearance-change"));
   expect(document.cookie).toContain("cc_pwa_theme=forest-dark");
   expect(document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href")).toBe(
-    "/pwa/themes/forest-dark/icon-180.png?v=3",
+    "/pwa/icon-180.png?v=4",
   );
   expect(
     document.querySelector('link[rel="apple-touch-startup-image"]')?.getAttribute("href"),
-  ).toBe("/pwa/themes/forest-dark/splash-1170-2532.png?v=3");
+  ).toBe("/pwa/splash-1170-2532.png?v=4");
   const updated = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
   expect(updated).toBe(original);
   expect(updated?.crossOrigin).toBe("use-credentials");
