@@ -108,7 +108,7 @@ export function startupShell() {
     el(
       SkeletonDelayContext.Provider,
       { value: 0 },
-      el("div", { "data-startup-shell": "", "aria-hidden": true }, store, publicShell),
+      el("div", { "data-startup-shell": "" }, store, publicShell),
     ),
   );
 }

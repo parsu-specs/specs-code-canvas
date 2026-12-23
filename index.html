@@ -224,39 +224,8 @@
   <body
     class="relative isolate m-0 min-h-full w-full min-w-0 max-w-full bg-transparent font-sans text-foreground"
   >
-    <div id="app-splash" role="status" aria-label="Loading CodeCanvas">
-      <img src="/favicon.svg" width="128" height="128" alt="CodeCanvas" />
-    </div>
-    <noscript>
-      <style>
-        #app-splash {
-          display: none;
-        }
-      </style>
-      Enable JavaScript to use CodeCanvas.
-    </noscript>
-    <div
-      id="root"
-      inert
-      aria-hidden="true"
-      class="min-h-full w-full min-w-0 max-w-full overflow-x-clip"
-    >
-      <div
-        class="startup-placeholder flex min-h-screen items-center justify-center gap-2"
-        role="status"
-        aria-label="Loading CodeCanvas"
-      >
-        <span
-          class="size-3 animate-loader-bounce rounded-full border-2 border-outline bg-secondary motion-reduce:animate-none"
-        ></span>
-        <span
-          class="size-3 animate-loader-bounce rounded-full border-2 border-outline bg-accent [animation-delay:120ms] motion-reduce:animate-none"
-        ></span>
-        <span
-          class="size-3 animate-loader-bounce rounded-full border-2 border-outline bg-success [animation-delay:240ms] motion-reduce:animate-none"
-        ></span>
-      </div>
-    </div>
+    <noscript>Enable JavaScript to use CodeCanvas.</noscript>
+    <div id="root" class="min-h-full w-full min-w-0 max-w-full overflow-x-clip"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -63,37 +63,6 @@
   --podium-sheen-center: 0.1;
 }
 
-#app-splash {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100dvh;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  background: var(--color-background);
-  color: var(--color-foreground);
-  opacity: 1;
-  transition: opacity 320ms ease-out;
-}
-
-#app-splash img {
-  display: block;
-  width: clamp(5rem, 22vw, 8rem);
-  height: auto;
-  overflow: visible;
-}
-
-/* Android already showed the installed app icon in its native launch screen. */
-html[data-native-splash] #app-splash img {
-  display: none;
-}
-
 :root {
   --app-bottom-inset: env(safe-area-inset-bottom, 0px);
   --app-bottom-nav-height: 4.5rem;
@@ -125,17 +94,6 @@ html[data-native-splash] #app-splash img {
    as installed windows. App navigation and the public footer own their insets. */
 :root:not(:has([data-app-bottom-nav], [data-startup-bottom-nav], [data-safe-area-footer])) body {
   padding-bottom: var(--app-bottom-inset);
-}
-
-#app-splash[data-state="leaving"] {
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #app-splash {
-    transition: none;
-  }
 }
 
 @utility modal-grid {
