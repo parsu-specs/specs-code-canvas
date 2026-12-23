@@ -55,7 +55,7 @@ export default function PostTimestamp({
     <Button
       type="button"
       variant="text"
-      className="inline-flex items-center gap-1 cursor-pointer text-left text-[10px] font-bold text-muted"
+      className="inline-flex items-center gap-1! cursor-pointer text-left text-[10px] font-bold text-muted"
       onClick={() => setShowExact((value) => !value)}
       aria-pressed={showExact}
       aria-label={

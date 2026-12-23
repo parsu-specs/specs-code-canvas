@@ -10,17 +10,17 @@ export function formatRelativeAge(iso: string, nowMs: number = Date.now()): stri
   if (age < MINUTE_MS) return "Just now";
 
   const units = [
-    [365 * DAY_MS, "year"],
-    [30 * DAY_MS, "month"],
+    [365 * DAY_MS, "yr"],
+    [30 * DAY_MS, "mo"],
     [7 * DAY_MS, "week"],
     [DAY_MS, "day"],
-    [HOUR_MS, "hour"],
-    [MINUTE_MS, "minute"],
+    [HOUR_MS, "hr"],
+    [MINUTE_MS, "min"],
   ] as const;
   for (const [duration, unit] of units) {
     if (age >= duration) {
       const count = Math.floor(age / duration);
-      return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+      return `${count}${unit}${count === 1 ? "" : "s"}`;
     }
   }
   return "Just now";

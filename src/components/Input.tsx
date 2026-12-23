@@ -75,6 +75,8 @@ export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "c
   showCharacterCount?: boolean;
   /** Bottom actions inside the field frame; a render function can position the counter. */
   children?: ReactNode | ((characterCount: ReactNode) => ReactNode);
+  /** Optional spacing for bottom actions inside the field frame. */
+  footerClassName?: string;
 };
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
@@ -83,6 +85,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       className,
       sizing = "content",
       children,
+      footerClassName,
       showCharacterCount = false,
       value,
       defaultValue,
@@ -137,7 +140,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       return (
         <div className={getInputClassName("default", "block focus-within:border-primary")}>
           {textarea}
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-3 pt-3">
+          <div
+            className={`flex min-w-0 flex-wrap items-center justify-end gap-3 pt-3 ${footerClassName ?? ""}`}
+          >
             {typeof children === "function" ? (
               children(counter)
             ) : (

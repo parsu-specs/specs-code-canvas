@@ -221,19 +221,19 @@ export default function FeedsPage({
                   placeholder="What's on your mind?"
                   rows={2}
                   className="min-h-16! leading-6"
+                  footerClassName="gap-1 pt-1"
                 >
                   {(characterCount) => (
                     <>
                       <div className="flex min-w-0 items-center md:w-fit">
                         <Button
                           ref={projectLinkButtonRef}
-                          variant="vote"
+                          variant="secondary"
                           size="compact"
                           aria-haspopup="dialog"
                           aria-expanded={projectPickerOpen}
                           aria-controls={projectPickerOpen ? "feed-project-picker" : undefined}
                           onClick={() => setProjectPickerOpen(true)}
-                          className="min-h-11"
                         >
                           <LinkSimple size={20} weight="duotone" aria-hidden="true" />
                           {linkedProject?.title ??
@@ -249,13 +249,13 @@ export default function FeedsPage({
                               setFeedPostAppId("");
                               projectLinkButtonRef.current?.focus();
                             }}
-                            className="min-h-11 min-w-11 shrink-0"
+                            className="min-h-8 min-w-8 shrink-0"
                           >
                             <X size={18} weight="bold" aria-hidden="true" />
                           </Button>
                         )}
                       </div>
-                      <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+                      <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
                         {characterCount}
                         <Button
                           variant="minimal"
@@ -265,7 +265,7 @@ export default function FeedsPage({
                           aria-label={feedPostSubmitting ? "Sending update" : "Send update"}
                           aria-busy={feedPostSubmitting}
                           title={feedPostSubmitting ? "Sending update" : "Send update"}
-                          className="min-h-11 min-w-11 shrink-0"
+                          className="min-h-8 min-w-8 shrink-0"
                         >
                           <PaperPlaneTilt size={20} weight="duotone" aria-hidden="true" />
                         </Button>
@@ -352,7 +352,7 @@ export default function FeedsPage({
                               />
                             )}
                           </p>
-                          <p className="text-xs font-bold leading-4 text-muted">
+                          <p className="ml-auto text-xs font-bold leading-4 text-muted">
                             <PostTimestamp createdAt={m.createdAt} />
                           </p>
                         </div>
@@ -365,8 +365,20 @@ export default function FeedsPage({
                       </div>
                       <p className="mt-2 whitespace-pre-wrap text-sm leading-6 wrap-anywhere sm:text-base">
                         {m.body}
+                        {linked && (
+                          <>
+                            {" – "}
+                            <Button
+                              variant="text"
+                              onClick={() => openApp(linked.id)}
+                              className="align-baseline wrap-anywhere opacity-75"
+                            >
+                              {linked.title}
+                            </Button>
+                          </>
+                        )}
                       </p>
-                      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-dashed border-divider pt-0.5">
+                      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0">
                         <span className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
                           <span
                             role="group"
@@ -379,7 +391,7 @@ export default function FeedsPage({
                               aria-pressed={Boolean(m.viewerHasCheered)}
                               disabled={!user}
                               aria-label={m.viewerHasCheered ? "Unlike post" : "Like post"}
-                              className="w-fit min-h-11 shrink-0"
+                              className="w-fit min-h-8 shrink-0"
                             >
                               <Heart
                                 size={20}
@@ -393,12 +405,12 @@ export default function FeedsPage({
                               appTitle={`Update by ${p?.name ?? m.authorName}`}
                               totalVotes={m.cheers ?? 0}
                               onOpenProfile={openProfile}
-                              size="default"
+                              size="small"
                             />
                           </span>
                           <Button
                             variant="vote"
-                            className="w-fit min-h-11"
+                            className="w-fit min-h-8"
                             onClick={() => toggleThread(m.id)}
                             aria-expanded={openThreads.has(m.id)}
                             aria-haspopup="dialog"
@@ -415,22 +427,6 @@ export default function FeedsPage({
                             </span>
                           </Button>
                         </span>
-                        {linked && (
-                          <Button
-                            variant="plain"
-                            onClick={() => openApp(linked.id)}
-                            className="ml-auto flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border-2 border-outline bg-background px-2 py-1 text-left text-xs font-black wrap-anywhere hover:bg-secondary"
-                          >
-                            {linked.title}
-                            {projectTrophies.get(linked.id) !== undefined && (
-                              <TrophyMark
-                                minimal
-                                place={projectTrophies.get(linked.id) as 1 | 2 | 3}
-                                size={14}
-                              />
-                            )}
-                          </Button>
-                        )}
                       </div>
                     </li>
                   );
