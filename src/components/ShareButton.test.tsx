@@ -102,6 +102,14 @@ describe("sharing projects and developers", () => {
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/developers/Alex`);
     expect(document.body.textContent).not.toContain("Copy app link");
   });
+  it("uses the username instead of the account role on developer share cards", async () => {
+    await act(async () => root.render(<ShareButton profile={profile} />));
+    await click("Share");
+    await click("Share photo");
+    const identity = document.querySelector(".share-photo-name")!;
+    expect(identity.textContent).toContain("@Alex");
+    expect(identity.textContent).not.toContain("Developer");
+  });
   it.each(["developer", "project"] as const)(
     "applies the lighter-first two-tone adjustment to %s share photos with images as intended",
     async (kind) => {
@@ -148,7 +156,8 @@ describe("sharing projects and developers", () => {
         style: { transform: "none", margin: "0" },
       }),
     );
-    expect(document.body.textContent).toContain("Download PNG");
+    expect(document.body.textContent).toContain("Download 1080px PNG");
+    expect(document.body.textContent).toContain("Download 2160px PNG");
   });
   it("shows one main app link while preserving the footer links", async () => {
     await openProject();
@@ -188,9 +197,9 @@ describe("sharing projects and developers", () => {
     await openProject();
     await click("Share photo");
     await click("Create PNG");
-    expect(toBlob).toHaveBeenCalledTimes(1);
-    await click("Regenerate PNG");
     expect(toBlob).toHaveBeenCalledTimes(2);
+    await click("Regenerate PNG");
+    expect(toBlob).toHaveBeenCalledTimes(4);
     expect(document.body.textContent).toContain("Your PNG is ready to download or share.");
   });
   it.each([undefined, "javascript:alert(1)"])(

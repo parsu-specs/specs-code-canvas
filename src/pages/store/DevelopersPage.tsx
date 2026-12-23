@@ -1,9 +1,10 @@
 ﻿import { useState } from "react";
-import { Code, SlidersHorizontal } from "@phosphor-icons/react";
+import { Code, SlidersHorizontal, User, UserCheck, UsersThree } from "@phosphor-icons/react";
 import { DeveloperCardsSkeleton } from "../../components/Skeleton";
 import { userFacingError } from "../../utils/userFacingError";
 import { useViewLayout } from "../../utils/useViewLayout";
 import Avatar from "../../components/Avatar";
+import { effectiveProfileColor } from "../../utils/profileColors";
 import { Button, ButtonLink } from "../../components/Button";
 import Dropdown from "../../components/Dropdown";
 import SearchField from "../../components/SearchField";
@@ -28,9 +29,9 @@ type Props = Pick<
   | "setProfileTick"
 >;
 const roles = [
-  { value: "All", label: "All developers" },
-  { value: "Member", label: "Members" },
-  { value: "Guest", label: "Guests" },
+  { value: "All", label: "All", Icon: UsersThree },
+  { value: "Member", label: "Members", Icon: UserCheck },
+  { value: "Guest", label: "Guests", Icon: User },
 ] as const;
 
 export default function DevelopersPage({
@@ -64,7 +65,12 @@ export default function DevelopersPage({
             label="Developer roles"
             value={role}
             onChange={(value) => setRole(value as AccountRole | "All")}
-            options={[...roles]}
+            options={roles.map(({ value, label, Icon }) => ({
+              value,
+              label,
+              icon: <Icon size={19} weight="duotone" />,
+            }))}
+            variant="icons"
             triggerVariant="ghost"
             mobileIcon={<SlidersHorizontal size={20} weight="duotone" aria-hidden="true" />}
           />
@@ -75,7 +81,7 @@ export default function DevelopersPage({
         role="group"
         aria-label="Developer roles"
       >
-        {roles.map(({ value, label }) => (
+        {roles.map(({ value, label, Icon }) => (
           <Button
             key={value}
             variant="outline-flat"
@@ -83,6 +89,7 @@ export default function DevelopersPage({
             aria-pressed={role === value}
             onClick={() => setRole(value)}
           >
+            <Icon size={18} weight="duotone" aria-hidden="true" />
             {label}
           </Button>
         ))}
@@ -121,71 +128,73 @@ export default function DevelopersPage({
           {developers.map((profile) => {
             const place = trophies.get(profile.id);
             const projectCount = countFor(profile);
+            const profileRole = accountRole(profile.role);
+            const memberRole = profileRole === "Member";
+            const listView = layout === "list";
+            const gridView = layout === "grid";
             return (
-              <li key={profile.id} className="min-w-0 motion-safe:animate-content-in">
-                <article className="toon-card flex h-full min-w-0 flex-col bg-surface p-4 sm:p-5">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <ButtonLink
-                      variant="plain"
-                      href={developerProfilePath(profile.name)}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        openProfile(profile.id);
-                      }}
-                      aria-label={`View ${profile.name}'s profile`}
-                      className="shrink-0 rounded-full"
-                    >
+              <li key={profile.id} className="relative min-w-0 motion-safe:animate-content-in">
+                <ButtonLink
+                  variant="surface"
+                  href={developerProfilePath(profile.name)}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    openProfile(profile.id);
+                  }}
+                  aria-label={`View ${profile.name}'s profile`}
+                  fullWidth
+                  className={`relative h-full min-w-0 flex-col items-stretch justify-start text-left ${listView ? "p-2.5 sm:p-3" : "p-5"}`}
+                >
+                  <div
+                    className={`flex min-w-0 ${gridView ? "flex-col items-center gap-2 text-center" : "items-start gap-2.5 pr-8"}`}
+                  >
+                    <div className={`relative mb-1.5 shrink-0 ${gridView ? "mt-1" : ""}`}>
                       <Avatar
                         name={profile.name}
-                        color={profile.color}
+                        color={effectiveProfileColor(profile.color, profile.imageUrl)}
+                        imagePalette={profile.imagePalette}
                         imageUrl={profile.imageUrl}
+                        useProfileColor
                         size="md"
-                        className="size-11 sm:size-14"
+                        className={listView ? "size-10" : "size-20"}
                       />
-                    </ButtonLink>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="min-w-0 text-base font-black leading-6 wrap-anywhere">
-                        <ButtonLink
-                          variant="text"
-                          href={developerProfilePath(profile.name)}
-                          onClick={(event) => {
-                            event.preventDefault();
-                            openProfile(profile.id);
-                          }}
-                        >
-                          {profile.name}
-                        </ButtonLink>
-                        {place !== undefined && <TrophyMark minimal place={place} size={18} />}
-                      </h3>
-                      {profile.fullName && profile.fullName !== profile.name && (
-                        <p className="mt-0.5 text-sm text-body wrap-anywhere">{profile.fullName}</p>
-                      )}
-                      <span className="mt-1 inline-flex max-w-full rounded-full bg-panel px-2 py-0.5 text-xs font-bold text-muted">
-                        {accountRole(profile.role)}
+                      <span
+                        className={`absolute left-1/2 top-full z-10 -translate-x-1/2 translate-y-[-35%] whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ring-2 ring-surface ${memberRole ? "bg-secondary text-foreground" : "bg-panel text-muted"}`}
+                      >
+                        {profileRole}
                       </span>
                     </div>
-                    <ShareButton
-                      profile={profile}
-                      size="compact"
-                      iconOnly
-                      variant="minimal"
-                      className="shrink-0"
-                    />
+                    <div className={`min-w-0 self-center ${gridView ? "w-full" : "flex-1"}`}>
+                      <h3
+                        className={`min-w-0 wrap-anywhere font-black leading-6 ${gridView ? "text-lg" : "text-base"}`}
+                      >
+                        {profile.name}
+                        {place !== undefined && <TrophyMark minimal place={place} size={18} />}
+                      </h3>
+                      {!listView && profile.fullName && profile.fullName !== profile.name && (
+                        <p className="mt-0 text-xs font-medium leading-4 text-body wrap-anywhere">
+                          ({profile.fullName})
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  {layout === "grid" && profile.bio.trim() && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-body wrap-anywhere">
+                  {gridView && profile.bio.trim() && (
+                    <p className="mt-4 line-clamp-3 text-center text-sm leading-6 text-body wrap-anywhere">
                       {profile.bio}
                     </p>
                   )}
-                  {layout === "grid" && (
-                    <div className="mt-auto pt-4">
-                      <p className="flex min-w-0 items-center gap-2 border-t border-divider pt-3 text-xs font-bold text-muted">
+                  {gridView && (
+                    <div className="mt-auto w-full pt-5">
+                      <p className="flex min-w-0 items-center justify-center gap-2 border-t border-divider pt-3 text-xs font-bold text-muted">
                         <Code size={18} weight="duotone" aria-hidden="true" className="shrink-0" />
                         {projectCount} project{projectCount === 1 ? "" : "s"} shared
                       </p>
                     </div>
                   )}
-                </article>
+                </ButtonLink>
+                <div className="absolute right-3 top-3 z-20">
+                  <ShareButton profile={profile} size="compact" iconOnly variant="minimal" />
+                </div>
               </li>
             );
           })}

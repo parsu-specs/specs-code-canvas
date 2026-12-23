@@ -121,17 +121,6 @@ export type Builder = {
   color: string;
 };
 
-/** Allowlisted profile-page theme palettes (CSS vars must exist for each). */
-export const PROFILE_THEMES = [
-  "pink",
-  "yellow",
-  "mint",
-  "sky",
-  "lavender",
-  "purple",
-  "black",
-] as const;
-
 /**
  * Allowlisted website palettes (data-palette values in styles/tailwind.css).
  * Single source of truth — utils/palette.ts builds its UI list from this,
@@ -147,21 +136,15 @@ export const SITE_PALETTE_IDS = [
   "citrus",
   "grape",
   "midnight",
-] as const;
-
-/**
- * Allowlisted avatar colors. Single source of truth — localProfiles and
- * supabaseRepos validate against it, and profiles_color_valid mirrors it.
- */
-export const AVATAR_COLORS = [
-  "yellow",
-  "mint",
-  "pink",
-  "sky",
-  "lavender",
-  "purple",
-  "paper",
-  "surface",
+  "ember",
+  "rosewater",
+  "orchid",
+  "velvet",
+  "storm",
+  "lagoon",
+  "jade",
+  "meadow",
+  "honey",
 ] as const;
 
 export type Profile = {
@@ -172,16 +155,8 @@ export type Profile = {
   /** Guest or Member, assigned by the separate admin console. */
   role: string;
   bio: string;
-  color: string;
   imageUrl?: string;
-  /** Profile-page palette. Absent = default look (backward compatible). */
-  theme?: string;
-  /**
-   * Website palette for this account (Not to confuse with the profile
-   * page theme above: palette recolors the whole site for the viewer,
-   * theme recolors one profile page for its visitors). Absent = device
-   * choice (backward compatible).
-   */
+  /** Website palette saved for this account and used by its profile surfaces. */
   palette?: string;
   /** Account appearance preference; absent keeps the device's existing choice. */
   appearance?: Appearance;

@@ -14,7 +14,6 @@ export default function SubmitProjectModal(props: SubmitProjectModalProps & { ex
       id="submit-project"
       exiting={props.exiting}
       title="Submit a project"
-      description="Add a concise description and a link to your project."
       onClose={props.closeSubmission}
       closeDisabled={props.submitting}
       closeConfirmation="Closing will discard all project details, collaborators, images, and documentation. This cannot be undone."

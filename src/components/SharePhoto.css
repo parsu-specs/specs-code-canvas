@@ -123,14 +123,17 @@
 .share-photo-image > img {
   display: block;
   width: 100%;
+  min-width: 100%;
   height: 100%;
+  min-height: 100%;
   object-fit: cover;
+  object-position: center;
   background: #f2f0eb;
 }
 .share-photo-tape {
   position: absolute;
   top: -24px;
-  left: 41%;
+  left: calc(41% - 32px);
   width: 150px;
   height: 48px;
   transform: rotate(-5deg);
@@ -205,7 +208,7 @@
   letter-spacing: 2px;
 }
 .share-photo-name > .share-photo-tape {
-  left: 50%;
+  left: calc(50% - 16px);
   transform: translateX(-50%) rotate(-5deg);
 }
 .share-photo-name > strong {
@@ -242,6 +245,42 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+}
+.share-photo--developer .share-photo-paper {
+  padding: 44px 90px 12px;
+}
+.share-photo--developer .share-photo-frame {
+  width: 555px;
+  height: 555px;
+  max-width: 100%;
+  align-self: center;
+  border-radius: 50%;
+  box-shadow: 14px 14px 0 #21143d33;
+}
+.share-photo--developer .share-photo-frame-border {
+  border-width: 10px;
+}
+.share-photo--developer .share-photo-image > img {
+  object-position: center;
+}
+.share-photo--developer .share-photo-footer {
+  padding-top: 30px;
+}
+.share-photo--developer .share-photo-name {
+  height: 176px;
+  border-width: 6px;
+  border-radius: 30px;
+  padding-inline: 20px;
+}
+.share-photo--developer .share-photo-name > small {
+  color: currentColor;
+}
+.share-photo--developer .share-photo-name > strong {
+  font-size: 38px;
+}
+.share-photo--developer .share-photo-info > .share-photo-description {
+  font-size: 22px;
+  line-height: 1.35;
 }
 .share-photo-credits {
   margin-top: 20px;

@@ -107,12 +107,9 @@ export type AppRepo = {
 export type ProfilePatch = {
   fullName?: string;
   bio?: string;
-  color?: string;
   imageUrl?: string;
   name?: string;
-  /** Profile-page theme; empty string clears it back to default. */
-  theme?: string;
-  /** Website palette for the account; empty string clears it back to device choice. */
+  /** Website palette for the account. */
   palette?: string;
   appearance?: Appearance;
 };

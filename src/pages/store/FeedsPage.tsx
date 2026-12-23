@@ -325,10 +325,15 @@ export default function FeedsPage({
                             aria-label={`View ${p.name}'s profile`}
                             className="shrink-0"
                           >
-                            <Avatar name={p.name} color={p.color} imageUrl={p.imageUrl} size="sm" />
+                            <Avatar
+                              name={p.name}
+                              palette={p.palette}
+                              imageUrl={p.imageUrl}
+                              size="sm"
+                            />
                           </Button>
                         ) : (
-                          <Avatar name={m.authorName} color="sky" size="sm" />
+                          <Avatar name={m.authorName} size="sm" />
                         )}
                         <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
                           <p className="min-w-0 max-w-full text-sm font-black leading-5 wrap-anywhere">

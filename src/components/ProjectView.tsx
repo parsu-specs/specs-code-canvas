@@ -746,7 +746,7 @@ export default function ProjectView({
             >
               <Avatar
                 name={developer.name}
-                color={developer.color}
+                palette={developer.palette}
                 imageUrl={developer.imageUrl}
                 size="md"
               />

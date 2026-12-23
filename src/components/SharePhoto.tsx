@@ -49,7 +49,11 @@ const SharePhoto = forwardRef<
     return () => observer.disconnect();
   }, [palette.primary, palette.accent, preserveTwoTone]);
   return (
-    <div ref={ref} className="share-photo" style={{ color: palette.ink }}>
+    <div
+      ref={ref}
+      className={`share-photo ${data.kind === "developer" ? "share-photo--developer" : ""}`}
+      style={{ color: palette.ink }}
+    >
       <header
         ref={headerRef}
         className="share-photo-header"

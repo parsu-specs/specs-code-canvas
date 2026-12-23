@@ -19,9 +19,7 @@ export type ProfileRow = {
   name: string;
   role: string;
   bio: string;
-  color: string;
   image_url: string | null;
-  theme: string | null;
   palette: string | null;
   appearance?: string | null;
   created_at: string;
@@ -86,9 +84,7 @@ export function toProfile(row: ProfileRow): Profile {
     fullName: row.full_name ?? undefined,
     role: accountRole(row.role),
     bio: row.bio,
-    color: row.color,
     imageUrl: row.image_url ?? undefined,
-    theme: row.theme ?? undefined,
     palette: row.palette ?? undefined,
     appearance: APPEARANCES.includes(row.appearance as Appearance)
       ? (row.appearance as Appearance)

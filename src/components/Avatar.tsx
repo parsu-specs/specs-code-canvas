@@ -1,9 +1,10 @@
 import { isSafeImageUrl } from "../utils/urls";
+import { profilePaletteFor } from "../utils/profilePalette";
 
 type AvatarProps = {
   name: string;
-  /** Legacy profile color; avatars now follow the active site theme. */
-  color?: string;
+  /** Account-wide palette used for this profile's initials. */
+  palette?: string;
   imageUrl?: string;
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
@@ -24,9 +25,13 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
-export default function Avatar({ name, imageUrl, size = "md", className = "" }: AvatarProps) {
-  // Untrusted rows (legacy, direct-DB) may hold javascript:/data:text URLs —
-  // fall back to initials instead of handing them to <img>.
+export default function Avatar({
+  name,
+  palette,
+  imageUrl,
+  size = "md",
+  className = "",
+}: AvatarProps) {
   if (imageUrl && isSafeImageUrl(imageUrl)) {
     return (
       <img
@@ -37,10 +42,12 @@ export default function Avatar({ name, imageUrl, size = "md", className = "" }: 
       />
     );
   }
+  const colors = profilePaletteFor(palette);
   return (
     <span
       aria-hidden="true"
-      className={`min-w-0 flex ${sizes[size]} shrink-0 items-center justify-center rounded-full border-[3px] border-outline bg-foreground text-panel text-center font-black leading-none ${className} max-w-full`}
+      className={`min-w-0 flex ${sizes[size]} shrink-0 items-center justify-center rounded-full border-[3px] border-outline text-center font-black leading-none ${className} max-w-full`}
+      style={{ backgroundColor: colors.primary, color: colors.foreground }}
     >
       {initials(name)}
     </span>

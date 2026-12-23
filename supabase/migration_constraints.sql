@@ -68,7 +68,7 @@ alter table profiles add constraint profiles_bio_length
 
 alter table profiles drop constraint if exists profiles_color_valid;
 alter table profiles add constraint profiles_color_valid
-  check (color in ('yellow', 'mint', 'pink', 'sky', 'lavender', 'purple', 'paper', 'surface'));
+  check (color in ('photo', 'default', 'ember', 'lagoon', 'canopy', 'lilac', 'marigold', 'yellow', 'mint', 'pink', 'sky', 'purple', 'paper', 'surface'));
 
 alter table profiles drop constraint if exists profiles_theme_valid;
 alter table profiles add constraint profiles_theme_valid

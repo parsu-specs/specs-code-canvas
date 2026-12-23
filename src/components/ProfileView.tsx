@@ -33,6 +33,14 @@ import { useDisplayNameConfirmation } from "./useDisplayNameConfirmation";
 import { NotFoundError } from "../data/repositories";
 import { ROUTES, developerProfilePath, normalizePathname } from "../pages/routes";
 import type { AppItem, Profile, ProjectReviewSubmission, User } from "../data/types";
+import {
+  PROFILE_COLOR_COMBOS,
+  effectiveProfileColor,
+  normalizeProfileImagePalette,
+  profileColorCombo,
+  profileImagePaletteFromSharePalette,
+} from "../utils/profileColors";
+import { prepareShareImage } from "../utils/shareImage";
 
 type RankSummary = {
   rank: number;
@@ -108,6 +116,7 @@ export default function ProfileView({
   const [fullName, setFullName] = useState(initialProfile?.fullName ?? initialProfile?.name ?? "");
   const [name, setName] = useState(initialProfile?.name ?? "");
   const [bio, setBio] = useState(initialProfile?.bio ?? "");
+  const [color, setColor] = useState(initialProfile?.color ?? "default");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [editingPhoto, setEditingPhoto] = useState(false);
@@ -157,6 +166,7 @@ export default function ProfileView({
           setName(p.name);
           setFullName(p.fullName ?? p.name);
           setBio(p.bio);
+          setColor(p.color);
         }
         setApps(
           all
@@ -204,7 +214,13 @@ export default function ProfileView({
       if (!(await confirmDisplayNameChange(getProfileRepo(), profile, nextName, confirm))) return;
       const updated = await getProfileRepo().updateProfile(
         profile.id,
-        { name: nextName, fullName, bio },
+        {
+          name: nextName,
+          fullName,
+          bio,
+          color,
+          imagePalette: normalizeProfileImagePalette(profile.imagePalette),
+        },
         currentUser.id,
       );
       // Keep the sign-in session in sync so the new name survives reloads
@@ -253,6 +269,9 @@ export default function ProfileView({
 
   const totalVotes = apps.reduce((n, a) => n + a.votes, 0);
   const totalFeedback = apps.reduce((n, a) => n + a.comments, 0);
+  const previewColor = editing ? color : profile.color;
+  const effectiveColor = effectiveProfileColor(previewColor, profile.imageUrl);
+  const profileCombo = profileColorCombo(effectiveColor, profile.imagePalette);
 
   return (
     <div className="@container/content min-w-0 max-w-full wrap-anywhere motion-safe:animate-content-in">
@@ -278,10 +297,24 @@ export default function ProfileView({
         <ArrowLeft size={18} weight="bold" /> Back to developers
       </Button>
 
-      <div className="toon-card toon-paper bg-panel mt-5 p-6 pt-10 sm:p-8 sm:pt-12">
+      <div
+        className="toon-card toon-paper mt-5 border-[3px] p-6 pt-10 sm:p-8 sm:pt-12"
+        style={{
+          backgroundColor: profileCombo.accent,
+          borderColor: profileCombo.primary,
+        }}
+      >
         <div className="min-w-0 flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-left max-w-full">
           <div className="relative shrink-0">
-            <Avatar name={profile.name} imageUrl={profile.imageUrl} size="xl" />
+            <Avatar
+              name={profile.name}
+              color={effectiveColor}
+              imagePalette={profile.imagePalette}
+              profileColors={profileCombo}
+              imageUrl={profile.imageUrl}
+              useProfileColor
+              size="xl"
+            />
             {isSelf && (
               <Button
                 variant="icon"
@@ -300,7 +333,10 @@ export default function ProfileView({
             )}
           </div>
           <div className="w-full min-w-0 flex-1 sm:w-auto">
-            <p className="min-w-0 inline-flex -rotate-2 items-center gap-2 border-2 border-dashed border-primary px-3 py-1 text-xs font-black uppercase text-primary bg-surface max-w-full">
+            <p
+              className="min-w-0 inline-flex -rotate-2 items-center gap-2 border-2 border-dashed px-3 py-1 text-xs font-black uppercase max-w-full"
+              style={{ borderColor: "var(--profile-primary)", color: "var(--profile-primary)" }}
+            >
               {isSelf ? "Your profile" : "Developer"}
             </p>
             <h2 className="mt-3 flex min-w-0 max-w-full flex-wrap items-center justify-center gap-2 text-3xl font-black sm:justify-start">
@@ -311,10 +347,12 @@ export default function ProfileView({
                 <TrophyMark minimal place={trophies.get(profile.id) as 1 | 2 | 3} size={32} />
               )}
             </h2>
-            <p className="mt-1 wrap-break-word font-bold text-muted">@{profile.name}</p>
-            <p className="mt-1 font-bold text-muted">{accountRole(profile.role)}</p>
+            <p className="mt-1 wrap-break-word font-bold text-foreground/50">@{profile.name}</p>
+            <p className="mt-1 font-bold text-foreground/50">{accountRole(profile.role)}</p>
             {profile.bio && (
-              <p className="mt-3 max-w-2xl wrap-break-word leading-7 text-body">{profile.bio}</p>
+              <p className="mt-3 max-w-2xl wrap-break-word leading-7 text-foreground">
+                {profile.bio}
+              </p>
             )}
             {!loading && !error && (
               <div className="min-w-0 mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-black sm:justify-start max-w-full">
@@ -330,10 +368,9 @@ export default function ProfileView({
               </div>
             )}
             {rankSummary && (
-              <p className="mt-4 rounded-xl border-2 border-dashed border-divider p-3 text-sm font-bold text-muted">
+              <p className="mt-4 w-fit rounded-xl border-2 border-dashed border-foreground/50 p-3 text-sm font-bold text-foreground">
                 Ranked #{rankSummary.rank} of {rankSummary.total} · {rankSummary.points}{" "}
-                {rankSummary.points === 1 ? "pt" : "pts"} — points are likes earned across all
-                shared projects.
+                {rankSummary.points === 1 ? "pt" : "pts"}
               </p>
             )}
           </div>
@@ -360,15 +397,43 @@ export default function ProfileView({
             onClose={() => setEditingPhoto(false)}
             onSave={async (imageUrl) => {
               if (!currentUser) return;
-              const updated = await getProfileRepo().updateProfile(
+              const repo = getProfileRepo();
+              const colorPatch =
+                imageUrl && profile.color === "default"
+                  ? "photo"
+                  : !imageUrl && profile.color === "photo"
+                    ? "default"
+                    : undefined;
+              const updated = await repo.updateProfile(
                 profile.id,
-                { imageUrl },
+                imageUrl
+                  ? { imageUrl, ...(colorPatch ? { color: colorPatch } : {}) }
+                  : {
+                      imageUrl,
+                      imagePalette: null,
+                      ...(colorPatch ? { color: colorPatch } : {}),
+                    },
                 currentUser.id,
               );
               setProfile(updated);
               updateCachedProfile(updated);
               onProfileUpdated?.(updated);
               setEditingPhoto(false);
+              if (imageUrl) {
+                void prepareShareImage(imageUrl)
+                  .then(({ palette }) => {
+                    // Apply the palette locally first, then persist it immediately.
+                    const imagePalette = profileImagePaletteFromSharePalette(palette);
+                    const withPalette = { ...updated, imagePalette };
+                    setProfile(withPalette);
+                    updateCachedProfile(withPalette);
+                    onProfileUpdated?.(withPalette);
+                    void repo
+                      .updateProfile(profile.id, { imagePalette }, currentUser.id)
+                      .catch(() => undefined);
+                  })
+                  .catch(() => undefined);
+              }
             }}
           />
         )}
@@ -377,9 +442,54 @@ export default function ProfileView({
           <form
             ref={editFormRef}
             onSubmit={(e) => void save(e)}
-            className="min-w-0 mt-6 grid scroll-mt-28 gap-4 border-t-2 border-dashed border-divider pt-6 @min-[36rem]/content:grid-cols-2 max-w-full"
+            className="min-w-0 mt-6 grid scroll-mt-28 gap-4 border-t-2 border-dashed border-foreground/25 pt-6 @min-[36rem]/content:grid-cols-2 max-w-full"
           >
             {confirmationModal}
+            <fieldset className="@min-[36rem]/content:col-span-2">
+              <legend className="mb-2 text-xs font-black uppercase">Developer colors</legend>
+              <p className="mb-3 text-sm font-bold text-foreground/50">
+                These colors stay on your developer page and share cards, not the site-wide theme.
+              </p>
+              <div
+                className="min-w-0 mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3 max-w-full"
+                role="group"
+                aria-label="Developer colors"
+              >
+                {PROFILE_COLOR_COMBOS.map((combo) => {
+                  const active = effectiveProfileColor(color, profile.imageUrl) === combo.id;
+                  const preview = profileColorCombo(combo.id, profile.imagePalette);
+                  return (
+                    <Button
+                      variant="plain"
+                      key={combo.id}
+                      type="button"
+                      onClick={() => setColor(combo.id)}
+                      aria-pressed={active}
+                      className={`min-w-0 flex flex-wrap items-center gap-3 rounded-xl border-[3px] p-3 text-left ${active ? "border-outline bg-secondary shadow-toon-control" : "border-divider bg-surface hover:bg-background"} max-w-full`}
+                    >
+                      <span
+                        className="min-w-0 flex shrink-0 -space-x-1.5 max-w-full"
+                        aria-hidden="true"
+                      >
+                        {[preview.primary, preview.secondary, preview.accent].map((hex) => (
+                          <span
+                            key={hex}
+                            className="profile-color-scope profile-color-preview-swatch h-6 w-6 rounded-full border-2 border-outline"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-black">{preview.label}</span>
+                        <span className="block text-xs font-bold text-muted">
+                          {active ? "In use" : "Tap to apply"}
+                        </span>
+                      </span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </fieldset>
             <label>
               <span className="mb-2 block text-xs font-black">NAME</span>
               <Input

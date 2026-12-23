@@ -24,8 +24,9 @@ create table if not exists profiles (
   full_name text check (full_name is null or char_length(btrim(full_name)) between 1 and 100),
   role text not null default 'Guest',
   bio text not null default '',
-  color text not null default 'sky',
+  color text not null default 'default',
   image_url text,
+  image_palette jsonb,
   theme text,
   palette text,
   appearance text check (appearance is null or appearance in ('light', 'dark', 'system')),
@@ -215,7 +216,7 @@ alter table profiles add constraint profiles_bio_length
   check (char_length(bio) <= 280);
 alter table profiles drop constraint if exists profiles_color_valid;
 alter table profiles add constraint profiles_color_valid
-  check (color in ('yellow', 'mint', 'pink', 'sky', 'lavender', 'purple', 'paper', 'surface'));
+  check (color in ('photo', 'default', 'ember', 'lagoon', 'canopy', 'lilac', 'marigold', 'yellow', 'mint', 'pink', 'sky', 'purple', 'paper', 'surface'));
 alter table profiles drop constraint if exists profiles_theme_valid;
 alter table profiles add constraint profiles_theme_valid
   check (theme is null or theme in ('pink', 'yellow', 'mint', 'sky', 'lavender', 'purple', 'black'));

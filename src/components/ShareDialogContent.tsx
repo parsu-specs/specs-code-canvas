@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowClockwise,
   Check,
+  CircleNotch,
   Copy,
   DownloadSimple,
   GithubLogo,
@@ -17,6 +18,16 @@ import type { AppItem, Profile } from "../data/types";
 import { isSafeHttpUrl, isSafeImageUrl } from "../utils/urls";
 import { DEFAULT_SHARE_PALETTE, prepareShareImage, shareImageFilename } from "../utils/shareImage";
 import { projectImageSources } from "../utils/projectImages";
+import {
+  effectiveProfileColor,
+  profileColorSharePalette,
+  profileImagePaletteToSharePalette,
+} from "../utils/profileColors";
+
+type PngVariants = {
+  standard: Blob;
+  high: Blob;
+};
 
 export default function ShareDialogContent({
   id,
@@ -32,6 +43,8 @@ export default function ShareDialogContent({
   const url = new URL(path, window.location.origin).href;
   const rawImage = (app ? app.screenshots?.[0] : profile?.imageUrl)?.trim();
   const sourceImage = rawImage ? projectImageSources(rawImage)?.cover : undefined;
+  const effectiveColor = effectiveProfileColor(profile?.color, profile?.imageUrl);
+  const profileSharePalette = profileColorSharePalette(effectiveColor, profile?.imagePalette);
   const placeholderPalette =
     app && !sourceImage
       ? {
@@ -40,7 +53,7 @@ export default function ShareDialogContent({
           ink: DEFAULT_SHARE_PALETTE.ink,
           onPrimary: "var(--color-foreground)",
         }
-      : DEFAULT_SHARE_PALETTE;
+      : profileSharePalette;
   const [prepared, setPrepared] = useState<Awaited<ReturnType<typeof prepareShareImage>> | null>(
     null,
   );
@@ -50,7 +63,7 @@ export default function ShareDialogContent({
   const [copied, setCopied] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [png, setPng] = useState<Blob | null>(null);
+  const [png, setPng] = useState<PngVariants | null>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const manualInput = useRef<HTMLInputElement>(null);
   const [manualUrl, setManualUrl] = useState("");
@@ -120,15 +133,19 @@ export default function ShareDialogContent({
     try {
       await document.fonts.ready;
       const { toBlob } = await import("html-to-image");
-      const blob = await toBlob(photoRef.current, {
-        width: 1080,
-        height: 1080,
-        pixelRatio: 2,
-        preferredFontFormat: "woff2",
-        style: { transform: "none", margin: "0" },
-      });
-      if (!blob) throw new Error("No image generated");
-      setPng(blob);
+      const exportPng = async (pixelRatio: number) => {
+        const blob = await toBlob(photoRef.current!, {
+          width: 1080,
+          height: 1080,
+          pixelRatio,
+          preferredFontFormat: "woff2",
+          style: { transform: "none", margin: "0" },
+        });
+        if (!blob) throw new Error("No image generated");
+        return blob;
+      };
+      const [standard, high] = await Promise.all([exportPng(1), exportPng(2)]);
+      setPng({ standard, high });
       setMessage("Your PNG is ready to download or share.");
     } catch {
       setMessage("Could not create the PNG. Please try again.");
@@ -137,12 +154,15 @@ export default function ShareDialogContent({
     }
   };
 
-  const download = () => {
+  const download = (variant: keyof PngVariants) => {
     if (!png) return;
-    const objectUrl = URL.createObjectURL(png);
+    const objectUrl = URL.createObjectURL(png[variant]);
     const link = document.createElement("a");
     link.href = objectUrl;
-    link.download = shareImageFilename(title);
+    link.download = shareImageFilename(title).replace(
+      ".png",
+      variant === "standard" ? "-1080.png" : "-2160.png",
+    );
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -151,9 +171,9 @@ export default function ShareDialogContent({
 
   const sharePhoto = async () => {
     if (!png) return;
-    const files = [new File([png], shareImageFilename(title), { type: "image/png" })];
+    const files = [new File([png.high], shareImageFilename(title), { type: "image/png" })];
     if (!navigator.canShare?.({ files })) {
-      download();
+      download("high");
       return;
     }
     try {
@@ -169,7 +189,7 @@ export default function ShareDialogContent({
       {links.map(({ label, url: linkUrl, icon: Icon }) => (
         <Button
           key={label}
-          variant="outline-flat"
+          variant="surface"
           className="justify-start gap-3 px-4 py-3 text-left"
           onClick={() => void copy(linkUrl)}
         >
@@ -195,7 +215,7 @@ export default function ShareDialogContent({
         />
       )}
       <Button
-        variant="outline-flat"
+        variant="surface"
         className="justify-start gap-3 px-4 py-3"
         onClick={() => setPhotoOpen((value) => !value)}
         aria-expanded={photoOpen}
@@ -213,13 +233,22 @@ export default function ShareDialogContent({
                 data={{
                   title,
                   description: app?.description ?? profile!.bio,
-                  subtitle: app ? `By ${app.creator}` : profile!.role,
+                  subtitle: app ? `By ${app.creator}` : `@${profile!.name}`,
                   kind: app ? "project" : "developer",
                   placeholderColor: app?.color,
                   url: app ? (isSafeHttpUrl(app.url) ? app.url!.trim() : undefined) : url,
                 }}
                 image={prepared?.dataUrl}
-                palette={prepared?.palette ?? placeholderPalette}
+                palette={
+                  effectiveColor === "photo" ||
+                  !["default", "ember", "lagoon", "canopy", "lilac", "marigold"].includes(
+                    profile?.color ?? "default",
+                  )
+                    ? profile?.imagePalette
+                      ? profileImagePaletteToSharePalette(profile.imagePalette)
+                      : (prepared?.palette ?? placeholderPalette)
+                    : placeholderPalette
+                }
               />
             </div>
           </div>
@@ -234,11 +263,14 @@ export default function ShareDialogContent({
               still copy the links above.
             </p>
           )}
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-end gap-3">
             {png ? (
               <>
-                <Button size="small" onClick={download} disabled={busy}>
-                  <DownloadSimple size={18} /> Download PNG
+                <Button size="small" onClick={() => download("standard")} disabled={busy}>
+                  <DownloadSimple size={18} /> Download 1080px PNG
+                </Button>
+                <Button size="small" onClick={() => download("high")} disabled={busy}>
+                  <DownloadSimple size={18} /> Download 2160px PNG
                 </Button>
                 <Button
                   variant="surface"
@@ -253,8 +285,15 @@ export default function ShareDialogContent({
                   size="small"
                   disabled={busy || imageLoading || imageError}
                   onClick={() => void generatePng()}
+                  aria-label={busy ? "Generating PNG" : "Regenerate PNG"}
+                  title={busy ? "Generating PNG" : "Regenerate PNG"}
                 >
-                  <ArrowClockwise size={18} /> {busy ? "Regenerating…" : "Regenerate PNG"}
+                  {busy ? (
+                    <CircleNotch size={18} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ArrowClockwise size={18} aria-hidden="true" />
+                  )}
+                  <span className="sr-only">{busy ? "Generating PNG" : "Regenerate PNG"}</span>
                 </Button>
               </>
             ) : (

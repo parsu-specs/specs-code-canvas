@@ -27,14 +27,13 @@ import {
 import { isSafeImageUrl } from "../../utils/urls";
 import { validateProjectIcon } from "../../utils/projectIcon";
 import {
-  AVATAR_COLORS,
   APPEARANCES,
-  PROFILE_THEMES,
   SITE_PALETTE_IDS,
   type AppInput,
   type AppUpdate,
   type ListAppsParams,
   type ProjectReviewSubmission,
+  type Profile,
   type User,
 } from "../types";
 import { getSupabase } from "./client";
@@ -975,9 +974,7 @@ export function createSupabaseProfileRepo(): ProfileRepo {
           full_name: (r["full_name"] as string | null) ?? null,
           role: accountRole(String(r["role"] ?? "")),
           bio: String(r["bio"] ?? ""),
-          color: String(r["color"] ?? "sky"),
           image_url: (r["image_url"] as string | null) ?? null,
-          theme: (r["theme"] as string | null) ?? null,
           palette: (r["palette"] as string | null) ?? null,
           appearance: (r["appearance"] as string | null) ?? null,
           created_at: String(r["created_at"] ?? new Date().toISOString()),
@@ -1002,9 +999,7 @@ export function createSupabaseProfileRepo(): ProfileRepo {
         full_name: (row["full_name"] as string | null) ?? null,
         role: accountRole(String(row["role"] ?? "")),
         bio: String(row["bio"] ?? ""),
-        color: String(row["color"] ?? "sky"),
         image_url: (row["image_url"] as string | null) ?? null,
-        theme: (row["theme"] as string | null) ?? null,
         palette: (row["palette"] as string | null) ?? null,
         appearance: (row["appearance"] as string | null) ?? null,
         created_at: String(row["created_at"] ?? new Date().toISOString()),
@@ -1029,9 +1024,7 @@ export function createSupabaseProfileRepo(): ProfileRepo {
         full_name: (row["full_name"] as string | null) ?? null,
         role: accountRole(String(row["role"] ?? "")),
         bio: String(row["bio"] ?? ""),
-        color: String(row["color"] ?? "sky"),
         image_url: (row["image_url"] as string | null) ?? null,
-        theme: (row["theme"] as string | null) ?? null,
         palette: (row["palette"] as string | null) ?? null,
         appearance: (row["appearance"] as string | null) ?? null,
         created_at: String(row["created_at"] ?? new Date().toISOString()),
@@ -1078,7 +1071,7 @@ export function createSupabaseProfileRepo(): ProfileRepo {
         full_name: fullName,
         role: "Guest",
         bio: "Exploring digital creations across the community.",
-        color: "sky",
+        palette: "candy",
       });
       if (error?.code === "23505") throw new Error("That username is already taken. Try another.");
       if (error) throw new Error(error.message);
@@ -1103,14 +1096,8 @@ export function createSupabaseProfileRepo(): ProfileRepo {
           ? validateFullName(patch.fullName)
           : (current.fullName ?? current.name);
       const bio = patch.bio?.trim() ?? current.bio;
-      const color = patch.color?.trim() ?? current.color;
       const imageUrl =
         patch.imageUrl !== undefined ? patch.imageUrl.trim() : (current.imageUrl ?? "");
-      const theme =
-        patch.theme !== undefined ? patch.theme.trim() || null : (current.theme ?? null);
-      if (theme !== null && !(PROFILE_THEMES as readonly string[]).includes(theme)) {
-        throw new Error("Pick a valid profile theme.");
-      }
       const palette =
         patch.palette !== undefined ? patch.palette.trim() || null : (current.palette ?? null);
       if (palette !== null && !(SITE_PALETTE_IDS as readonly string[]).includes(palette)) {
@@ -1119,9 +1106,7 @@ export function createSupabaseProfileRepo(): ProfileRepo {
       if (patch.appearance !== undefined && !APPEARANCES.includes(patch.appearance)) {
         throw new Error("Pick a valid appearance.");
       }
-      if (!(AVATAR_COLORS as readonly string[]).includes(color)) {
-        throw new Error("Pick a valid avatar color.");
-      }
+
       if (imageUrl && !isSafeImageUrl(imageUrl)) {
         throw new Error("Photo must be an https:// link or a small uploaded image.");
       }
@@ -1149,9 +1134,7 @@ export function createSupabaseProfileRepo(): ProfileRepo {
           name,
           full_name: fullName,
           bio,
-          color,
           image_url: imageUrl || null,
-          theme,
           palette,
           ...(patch.appearance !== undefined ? { appearance: patch.appearance } : {}),
         })

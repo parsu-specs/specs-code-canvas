@@ -401,11 +401,9 @@ export function createHttpProfileRepo(): ProfileRepo {
           method: "PATCH",
           body: JSON.stringify({
             bio: patch.bio,
-            color: patch.color,
             image_url: patch.imageUrl,
             name: patch.name,
             full_name: patch.fullName,
-            theme: patch.theme !== undefined ? patch.theme.trim() || null : undefined,
             palette: patch.palette !== undefined ? patch.palette.trim() || null : undefined,
             appearance: patch.appearance,
           }),

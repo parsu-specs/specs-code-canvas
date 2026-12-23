@@ -57,10 +57,10 @@ function authorHeader(
           aria-label={`View ${p.name}'s profile`}
           className="shrink-0"
         >
-          <Avatar name={p.name} color={p.color} imageUrl={p.imageUrl} size={avatarSize} />
+          <Avatar name={p.name} palette={p.palette} imageUrl={p.imageUrl} size={avatarSize} />
         </Button>
       ) : (
-        <Avatar name={c.authorName} color="sky" size={avatarSize} />
+        <Avatar name={c.authorName} size={avatarSize} />
       )}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-black leading-5 wrap-anywhere">
         {p ? (

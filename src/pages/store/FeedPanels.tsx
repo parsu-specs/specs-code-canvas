@@ -15,7 +15,8 @@ export default function FeedPanels({
     <div className="mx-auto min-w-0 max-w-2xl @min-[52rem]/content:max-w-none">
       <div className="mb-4 flex min-w-0 items-center justify-end gap-3 @min-[52rem]/content:hidden">
         <Button
-          variant="ghost"
+          variant="surface"
+          size="small"
           aria-label={
             showHighlights ? "Show community feed" : "Show featured apps and announcements"
           }
@@ -23,11 +24,16 @@ export default function FeedPanels({
           onClick={() => setShowHighlights((current) => !current)}
           className="min-h-11 min-w-11 shrink-0"
         >
-          {showHighlights ? "Back to community feed" : "View Feature and announcements"}
           {showHighlights ? (
-            <ArrowLeft size={20} weight="bold" aria-hidden="true" />
+            <>
+              <ArrowLeft size={20} weight="bold" aria-hidden="true" />
+              Community Feed
+            </>
           ) : (
-            <ArrowRight size={20} weight="bold" aria-hidden="true" />
+            <>
+              Feature and Announcements
+              <ArrowRight size={20} weight="bold" aria-hidden="true" />
+            </>
           )}
         </Button>
       </div>

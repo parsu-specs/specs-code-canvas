@@ -99,7 +99,7 @@ export default function DiscoverPage(props: Props) {
           account as a Member before you can submit projects.
         </p>
       )}
-      <section id="apps" className="mt-2 scroll-mt-6">
+      <section id="apps" className="scroll-mt-6">
         {user && hasPassword === false && !pwSnoozed && (
           <NoticeBanner
             icon={LockKey}

@@ -52,7 +52,8 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 const render = () => act(async () => root.render(<DevelopersPage {...props} />));
-const cards = () => Array.from(container.querySelectorAll("article"));
+const cards = () =>
+  Array.from(container.querySelectorAll<HTMLUListElement>('ul[aria-label="Developers"] > li'));
 const click = async (label: string) => {
   const button = Array.from(container.querySelectorAll("button")).find(
     (item) => item.textContent?.trim() === label,
@@ -127,7 +128,7 @@ it("selects roles through the filter inside the search field", async () => {
   await render();
   const search = container.querySelector('input[aria-label="Search developers"]')!;
   const filter = search.parentElement!.querySelector<HTMLButtonElement>(
-    '[aria-label="Developer roles: All developers"]',
+    '[aria-label="Developer roles: All"]',
   )!;
   expect(filter).not.toBeNull();
   await act(async () => filter.click());

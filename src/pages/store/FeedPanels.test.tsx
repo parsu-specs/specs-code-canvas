@@ -51,11 +51,10 @@ it("switches panels in both directions while retaining the feed draft", () => {
   const highlights = container.querySelector("#feed-highlights-panel")!;
   expect(feed.classList.contains("hidden")).toBe(false);
   expect(highlights.classList.contains("hidden")).toBe(true);
-  act(() =>
-    container
-      .querySelector<HTMLButtonElement>('[aria-label="Show featured apps and announcements"]')!
-      .click(),
-  );
+  const toggle = container.querySelector<HTMLButtonElement>(
+    '[aria-label="Show featured apps and announcements"]',
+  )!;
+  act(() => toggle.click());
   expect(feed.classList.contains("hidden")).toBe(true);
   expect(highlights.classList.contains("hidden")).toBe(false);
   act(() =>
@@ -64,6 +63,7 @@ it("switches panels in both directions while retaining the feed draft", () => {
   expect(feed.classList.contains("hidden")).toBe(false);
   expect(draft.value).toBe("My unfinished post");
   expect(container.querySelector("textarea")).toBe(draft);
+  expect(toggle.firstElementChild?.tagName).toBe("svg");
 });
 
 it("opens the curated Document Binder project and displays the official launch announcement", () => {

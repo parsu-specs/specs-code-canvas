@@ -48,17 +48,15 @@ function profileFields(value: unknown, id: string): Profile | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   if (row.id !== id) return null;
-  const required = ["id", "name", "role", "bio", "color", "createdAt"] as const;
+  const required = ["id", "name", "role", "bio", "createdAt"] as const;
   if (required.some((key) => typeof row[key] !== "string")) return null;
   return {
     id,
     name: row.name as string,
     role: row.role as string,
     bio: row.bio as string,
-    color: row.color as string,
     createdAt: row.createdAt as string,
     ...(typeof row.imageUrl === "string" ? { imageUrl: row.imageUrl } : {}),
-    ...(typeof row.theme === "string" ? { theme: row.theme } : {}),
     ...(typeof row.palette === "string" ? { palette: row.palette } : {}),
     ...(APPEARANCES.includes(row.appearance as Appearance)
       ? { appearance: row.appearance as Appearance }

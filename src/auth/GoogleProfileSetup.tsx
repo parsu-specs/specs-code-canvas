@@ -93,7 +93,7 @@ export default function GoogleProfileSetup({
             </p>
           </div>
           <div className="mb-6 flex items-center gap-3 rounded-2xl border-2 border-dashed border-divider p-4">
-            <Avatar name={fullName.trim() || "You"} color="mint" />
+            <Avatar name={fullName.trim() || "You"} />
             <div className="min-w-0">
               <p className="wrap-break-word font-black">{fullName.trim() || "Your full name"}</p>
               <p className="wrap-break-word text-sm font-bold text-primary">

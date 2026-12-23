@@ -183,7 +183,12 @@ export default function VotersDialog({
                             aria-label={`View ${v.name}'s profile`}
                             className="flex items-center w-full justify-start gap-3 rounded-xl border-2 border-transparent p-2 text-left transition-colors group hover:border-outline hover:bg-background focus-visible:border-outline focus-visible:bg-background"
                           >
-                            <Avatar name={v.name} color={v.color} imageUrl={v.imageUrl} size="sm" />
+                            <Avatar
+                              name={v.name}
+                              palette={v.palette}
+                              imageUrl={v.imageUrl}
+                              size="sm"
+                            />
                             <span className="flex-1 truncate text-sm font-black group-hover:text-primary transition-colors">
                               {v.name}
                             </span>

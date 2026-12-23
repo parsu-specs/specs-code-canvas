@@ -88,7 +88,8 @@ export default function ProfilePhotoPicker({ name, imageUrl, onSave, onClose, ex
             setBusy(true);
             try {
               const { fileToThumbnailDataUrl } = await import("../utils/images");
-              setDraft(await fileToThumbnailDataUrl(file, 256));
+              // Keep enough detail for the profile page and the high-resolution share PNG.
+              setDraft(await fileToThumbnailDataUrl(file, 768));
               setEditFile(null);
             } finally {
               setBusy(false);

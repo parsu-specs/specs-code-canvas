@@ -90,7 +90,7 @@ async function openProfile(username = profile.name, currentUser: User | null = n
 }
 
 describe("developer username links", () => {
-  it("uses the active site theme despite legacy profile colors and saves without color overrides", async () => {
+  it("uses the developer color combo and saves the selected color", async () => {
     const legacyProfile = { ...profile, theme: "black" };
     vi.mocked(repo.getProfileByName).mockResolvedValue(legacyProfile);
     vi.mocked(repo.updateProfile).mockResolvedValue(legacyProfile);
@@ -100,20 +100,19 @@ describe("developer username links", () => {
       email: "alex@example.com",
     });
 
-    const card = container.querySelector(".toon-card.bg-panel")!;
-    expect(card.getAttribute("style")).toBeNull();
+    const card = container.querySelector(".toon-card")!;
+    expect(card.getAttribute("style")).toContain("background-color");
     const avatar = card.querySelector("span.rounded-full")!;
-    expect(avatar.classList.contains("bg-foreground")).toBe(true);
-    expect(avatar.classList.contains("text-panel")).toBe(true);
-    expect(avatar.getAttribute("style")).toBeNull();
+    expect(avatar.classList.contains("bg-foreground")).toBe(false);
+    expect(avatar.getAttribute("style")).toContain("background-color");
 
     await act(async () => {
       Array.from(container.querySelectorAll("button"))
         .find((button) => button.textContent?.includes("Edit profile"))!
         .click();
     });
-    expect(container.textContent).not.toContain("Avatar color");
-    expect(container.querySelector('[aria-label="Profile theme"]')).toBeNull();
+    expect(container.textContent).toContain("Developer colors");
+    expect(container.textContent).toContain("Canopy");
 
     await act(async () => {
       container
@@ -122,7 +121,7 @@ describe("developer username links", () => {
     });
     expect(repo.updateProfile).toHaveBeenCalledWith(
       profile.id,
-      { name: profile.name, fullName: profile.name, bio: profile.bio },
+      { name: profile.name, fullName: profile.name, bio: profile.bio, color: profile.color },
       profile.id,
     );
   });
@@ -234,7 +233,7 @@ describe("profile picture editor", () => {
     expect(photo()?.getAttribute("src")).toBe(uploadedPhoto);
     expect(fileToThumbnailDataUrl).toHaveBeenCalledWith(
       expect.objectContaining({ name: "crop.png" }),
-      256,
+      768,
     );
     expect(repo.updateProfile).not.toHaveBeenCalled();
     await submitPhoto();
@@ -258,7 +257,11 @@ describe("profile picture editor", () => {
     expect(dialog()!.querySelector("span.rounded-full")?.textContent).toBe("AO");
     expect(button("Use initials").getAttribute("aria-pressed")).toBe("true");
     await submitPhoto();
-    expect(repo.updateProfile).toHaveBeenCalledWith(profile.id, { imageUrl: "" }, profile.id);
+    expect(repo.updateProfile).toHaveBeenCalledWith(
+      profile.id,
+      { imageUrl: "", imagePalette: null },
+      profile.id,
+    );
     expect(photo()).toBeNull();
   });
 

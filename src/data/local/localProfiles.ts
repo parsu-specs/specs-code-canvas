@@ -5,8 +5,6 @@ import { accountRole, rejectRolePatch } from "../accountRoles";
 import { NotFoundError, type ProfileRepo } from "../repositories";
 import {
   APPEARANCES,
-  AVATAR_COLORS,
-  PROFILE_THEMES,
   SITE_PALETTE_IDS,
   type AppItem,
   type Comment,
@@ -16,8 +14,6 @@ import {
 import { seedProfiles } from "./seed";
 
 const PROFILES_KEY = "cc.profiles.v1";
-
-const ALLOWED_COLORS = new Set<string>(AVATAR_COLORS);
 
 function delay(ms = 80): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -169,7 +165,6 @@ export function createLocalProfileRepo(): ProfileRepo {
         fullName: user.fullName ?? user.name,
         role: "Guest",
         bio: "Exploring digital creations across the community.",
-        color: "sky",
         createdAt: new Date().toISOString(),
       };
       saveProfiles([...profiles, created]);
@@ -188,7 +183,6 @@ export function createLocalProfileRepo(): ProfileRepo {
           ? validateFullName(patch.fullName)
           : (target.fullName ?? target.name);
       const bio = patch.bio?.trim() ?? target.bio;
-      const color = patch.color?.trim() ?? target.color;
       const imageUrl =
         patch.imageUrl !== undefined ? patch.imageUrl.trim() : (target.imageUrl ?? "");
       const name = patch.name?.trim() || target.name;
@@ -204,12 +198,7 @@ export function createLocalProfileRepo(): ProfileRepo {
         if (taken) throw new Error("That name is already taken by another developer.");
       }
       if (bio.length > 280) throw new Error("Keep bio under 280 characters.");
-      if (!ALLOWED_COLORS.has(color)) throw new Error("Pick a valid avatar color.");
       if (!isValidImageUrl(imageUrl)) throw new Error("Image must be a valid http(s) URL.");
-      const theme = patch.theme !== undefined ? patch.theme.trim() || undefined : target.theme;
-      if (theme !== undefined && !(PROFILE_THEMES as readonly string[]).includes(theme)) {
-        throw new Error("Pick a valid profile theme.");
-      }
       const palette =
         patch.palette !== undefined ? patch.palette.trim() || undefined : target.palette;
       if (palette !== undefined && !(SITE_PALETTE_IDS as readonly string[]).includes(palette)) {
@@ -224,9 +213,7 @@ export function createLocalProfileRepo(): ProfileRepo {
         fullName,
         name,
         bio,
-        color,
         imageUrl: imageUrl || undefined,
-        theme,
         palette,
         appearance,
       };
