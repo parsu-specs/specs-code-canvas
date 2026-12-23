@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowClockwise,
   Check,
@@ -18,11 +18,8 @@ import type { AppItem, Profile } from "../data/types";
 import { isSafeHttpUrl, isSafeImageUrl } from "../utils/urls";
 import { DEFAULT_SHARE_PALETTE, prepareShareImage, shareImageFilename } from "../utils/shareImage";
 import { projectImageSources } from "../utils/projectImages";
-import {
-  effectiveProfileColor,
-  profileColorSharePalette,
-  profileImagePaletteToSharePalette,
-} from "../utils/profileColors";
+import { profileSharePalette as systemProfileSharePalette } from "../utils/profilePalette";
+import { appearanceSnapshot, subscribeAppearance } from "../utils/appearance";
 
 type PngVariants = {
   standard: Blob;
@@ -38,13 +35,18 @@ export default function ShareDialogContent({
   app?: AppItem;
   profile?: Profile;
 }) {
+  const appearance = useSyncExternalStore(
+    subscribeAppearance,
+    appearanceSnapshot,
+    () => "system:light",
+  );
+  const mode = appearance.endsWith(":dark") ? "dark" : "light";
   const title = app?.title ?? profile!.name;
   const path = app ? appDetailsPath(app.id) : developerProfilePath(profile!.name);
   const url = new URL(path, window.location.origin).href;
   const rawImage = (app ? app.screenshots?.[0] : profile?.imageUrl)?.trim();
   const sourceImage = rawImage ? projectImageSources(rawImage)?.cover : undefined;
-  const effectiveColor = effectiveProfileColor(profile?.color, profile?.imageUrl);
-  const profileSharePalette = profileColorSharePalette(effectiveColor, profile?.imagePalette);
+  const profileSharePalette = systemProfileSharePalette(profile?.palette, mode);
   const placeholderPalette =
     app && !sourceImage
       ? {
@@ -239,16 +241,7 @@ export default function ShareDialogContent({
                   url: app ? (isSafeHttpUrl(app.url) ? app.url!.trim() : undefined) : url,
                 }}
                 image={prepared?.dataUrl}
-                palette={
-                  effectiveColor === "photo" ||
-                  !["default", "ember", "lagoon", "canopy", "lilac", "marigold"].includes(
-                    profile?.color ?? "default",
-                  )
-                    ? profile?.imagePalette
-                      ? profileImagePaletteToSharePalette(profile.imagePalette)
-                      : (prepared?.palette ?? placeholderPalette)
-                    : placeholderPalette
-                }
+                palette={app ? (prepared?.palette ?? placeholderPalette) : profileSharePalette}
               />
             </div>
           </div>

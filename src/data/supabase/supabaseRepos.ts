@@ -755,9 +755,7 @@ export function createSupabaseAppRepo(): AppRepo {
             full_name: (r["full_name"] as string | null) ?? null,
             role: accountRole(String(r["role"] ?? "")),
             bio: String(r["bio"] ?? ""),
-            color: String(r["color"] ?? "sky"),
             image_url: (r["image_url"] as string | null) ?? null,
-            theme: (r["theme"] as string | null) ?? null,
             palette: (r["palette"] as string | null) ?? null,
             appearance: (r["appearance"] as string | null) ?? null,
             created_at: String(r["created_at"] ?? new Date().toISOString()),
@@ -767,14 +765,16 @@ export function createSupabaseAppRepo(): AppRepo {
     },
 
     async listBuilders() {
-      const { data, error } = await getSupabase().from("profiles").select("name,role,color");
+      const { data, error } = await getSupabase().from("profiles").select("name,role,palette");
       if (error) throw new Error(error.message);
-      return ((data ?? []) as { name: string; role: string; color: string }[]).map((p) => ({
-        name: p.name,
-        role: accountRole(p.role),
-        apps: 0,
-        color: p.color,
-      }));
+      return ((data ?? []) as { name: string; role: string; palette: string | null }[]).map(
+        (p) => ({
+          name: p.name,
+          role: accountRole(p.role),
+          apps: 0,
+          palette: p.palette ?? undefined,
+        }),
+      );
     },
 
     async listComments(appId: string, userId?: string) {

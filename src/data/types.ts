@@ -118,7 +118,7 @@ export type Builder = {
   name: string;
   role: string;
   apps: number;
-  color: string;
+  palette?: string;
 };
 
 /**

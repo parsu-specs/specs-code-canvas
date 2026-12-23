@@ -265,7 +265,7 @@ export function createHttpAppRepo(): AppRepo {
         name: p.name,
         role: p.role,
         apps: 0,
-        color: p.color,
+        palette: p.palette ?? undefined,
       }));
     },
 

@@ -56,7 +56,7 @@ export default function CollaboratorPicker({
                 key={p.id}
                 className="min-w-0 inline-flex items-center gap-1.5 rounded-full border-2 border-outline bg-secondary py-0.5 pl-0.5 pr-1.5 text-xs font-black max-w-full"
               >
-                <Avatar name={p.name} color={p.color} imageUrl={p.imageUrl} size="sm" />
+                <Avatar name={p.name} palette={p.palette} imageUrl={p.imageUrl} size="sm" />
                 <span className="min-w-0 wrap-anywhere">{p.name}</span>
                 <Button
                   variant="plain"
@@ -104,7 +104,7 @@ export default function CollaboratorPicker({
               aria-label={`Add ${p.name} as collaborator`}
               className="min-h-11 gap-2 transition-colors focus:bg-background focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-0 active:bg-primary active:text-primary-foreground"
             >
-              <Avatar name={p.name} color={p.color} imageUrl={p.imageUrl} size="sm" />
+              <Avatar name={p.name} palette={p.palette} imageUrl={p.imageUrl} size="sm" />
               <span className="min-w-0">
                 <span className="block truncate">{p.name}</span>
                 <span className="block truncate text-xs font-bold text-muted">{p.role}</span>

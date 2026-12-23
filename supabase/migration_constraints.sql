@@ -66,13 +66,7 @@ alter table profiles drop constraint if exists profiles_bio_length;
 alter table profiles add constraint profiles_bio_length
   check (char_length(bio) <= 280);
 
-alter table profiles drop constraint if exists profiles_color_valid;
-alter table profiles add constraint profiles_color_valid
-  check (color in ('photo', 'default', 'ember', 'lagoon', 'canopy', 'lilac', 'marigold', 'yellow', 'mint', 'pink', 'sky', 'purple', 'paper', 'surface'));
 
-alter table profiles drop constraint if exists profiles_theme_valid;
-alter table profiles add constraint profiles_theme_valid
-  check (theme is null or theme in ('pink', 'yellow', 'mint', 'sky', 'lavender', 'purple', 'black'));
 
 -- ── Deliberately NOT constrained ─────────────────────────────────────────
 -- screenshots/collaborators stay schemaless jsonb: unknown ids are

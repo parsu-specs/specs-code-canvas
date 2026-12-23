@@ -31,7 +31,7 @@ const profile: Profile = {
   name: "Alex",
   role: "Developer",
   bio: "I build things.",
-  color: "mint",
+  palette: "ocean",
   createdAt: "2026-10-25",
 };
 let container: HTMLDivElement;
@@ -132,8 +132,8 @@ describe("sharing projects and developers", () => {
         expect(shareColorContrast(first, "#000000")).toBeGreaterThan(
           shareColorContrast(second, "#000000"),
         );
-        expect(shareColorContrast(first, "#ffe064")).toBeGreaterThanOrEqual(4.5);
-        expect(shareColorContrast(second, "#ffe064")).toBeGreaterThanOrEqual(4.5);
+        expect(shareColorContrast(first, "#2f6df6")).toBeGreaterThanOrEqual(4.5);
+        expect(shareColorContrast(second, "#2f6df6")).toBeGreaterThanOrEqual(4.5);
       } else expect(first).toBe(second);
     },
   );

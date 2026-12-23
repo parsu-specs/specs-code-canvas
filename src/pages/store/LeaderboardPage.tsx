@@ -160,7 +160,7 @@ export default function LeaderboardPage({
                   {developers ? (
                     <Avatar
                       name={entry.profile?.name ?? entry.name}
-                      color={entry.profile?.color ?? "primary"}
+                      palette={entry.profile?.palette}
                       imageUrl={entry.profile?.imageUrl}
                       size="lg"
                       className={`${isWinner ? "h-16! w-16! sm:h-20! sm:w-20!" : "h-12! w-12! sm:h-16! sm:w-16!"} mt-2`}
@@ -208,7 +208,7 @@ export default function LeaderboardPage({
                   {developers ? (
                     <Avatar
                       name={entry.profile?.name ?? entry.name}
-                      color={entry.profile?.color ?? "primary"}
+                      palette={entry.profile?.palette}
                       imageUrl={entry.profile?.imageUrl}
                       size="md"
                       className="h-10! w-10! sm:h-14! sm:w-14!"

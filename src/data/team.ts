@@ -50,7 +50,7 @@ export type TeamMember = {
   bio: string;
   badges: ("Leadership" | "UI/UX" | "Development" | "Full-Stack" | "Security" | "DevOps")[];
   imageUrl?: string;
-  color: string;
+  palette?: string;
 };
 
 export const TEAM: TeamMember[] = [
@@ -62,7 +62,7 @@ export const TEAM: TeamMember[] = [
     bio: "Leads product direction, development, and UI/UX design. Shapes the platform's visual identity and refines the experience for a consistent, intuitive feel.",
     imageUrl:
       "https://raw.githubusercontent.com/jj-rmr/Images/4903d6cf5c130e44adde1d0ce323e16e3150eb07/CodeCanvas/romero_id-pic.png",
-    color: "yellow",
+    palette: "honey",
   },
   {
     name: "Kirby Paladan",
@@ -73,6 +73,6 @@ export const TEAM: TeamMember[] = [
     bio: "Develops across the frontend and backend, with a focus on security, reliability, and performance. Manages infrastructure and deployment to keep the platform running smoothly.",
     imageUrl:
       "https://raw.githubusercontent.com/kirbypaladan24-lgtm/Images-/9bb4a4a68a66d65c73329d3df1847962205ddb68/IMG_20251222_194153_156.jpg",
-    color: "mint",
+    palette: "jade",
   },
 ];

@@ -1,4 +1,5 @@
 import { darkPaletteFor } from "./darkPalettes";
+import { profilePaletteFor, readableForeground } from "./profilePalette";
 import { activeViewerId, viewerSettingKey } from "./viewerCache";
 import type { Appearance } from "../data/types";
 
@@ -31,10 +32,45 @@ export function applyAppearance(appearance = loadAppearance()): void {
   const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
   document.documentElement.dataset.mode = resolveAppearance(appearance, systemDark);
   const root = document.documentElement;
-  const palette = darkPaletteFor(root.dataset.palette ?? "candy");
-  for (const [role, value] of Object.entries(palette.colors)) {
-    if (root.dataset.mode === "dark") root.style.setProperty(`--color-${role}`, value);
-    else root.style.removeProperty(`--color-${role}`);
+  const mode = root.dataset.mode === "dark" ? "dark" : "light";
+  const id = root.dataset.palette ?? "candy";
+  const palette = darkPaletteFor(id);
+  if (mode === "dark") {
+    for (const [role, value] of Object.entries(palette.colors))
+      root.style.setProperty(`--color-${role}`, value);
+    root.style.setProperty(
+      "--color-primary-foreground",
+      readableForeground(palette.colors.primary),
+    );
+    root.style.setProperty(
+      "--color-secondary-foreground",
+      readableForeground(palette.colors.secondary),
+    );
+  } else {
+    for (const role of Object.keys(palette.colors)) root.style.removeProperty(`--color-${role}`);
+    const colors = profilePaletteFor(id, "light");
+    const lightRoles = {
+      primary: colors.primary,
+      secondary: colors.secondary,
+      success: colors.accent,
+      accent: colors.accent,
+      info: colors.secondary,
+      tertiary: colors.surface,
+      foreground: colors.foreground,
+      panel: colors.surface,
+      surface: "#ffffff",
+      background: colors.surface,
+      body: colors.foreground,
+      muted: `${colors.foreground}99`,
+      outline: colors.foreground,
+      divider: `${colors.foreground}35`,
+      "primary-foreground": readableForeground(colors.primary),
+      "secondary-foreground": readableForeground(colors.secondary),
+    };
+    for (const [role, value] of Object.entries(lightRoles))
+      root.style.setProperty(`--color-${role}`, value);
+    for (const [role, value] of Object.entries(lightRoles))
+      root.style.setProperty(`--palette-${role}`, value);
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }

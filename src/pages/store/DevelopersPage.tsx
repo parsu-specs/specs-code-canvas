@@ -4,7 +4,7 @@ import { DeveloperCardsSkeleton } from "../../components/Skeleton";
 import { userFacingError } from "../../utils/userFacingError";
 import { useViewLayout } from "../../utils/useViewLayout";
 import Avatar from "../../components/Avatar";
-import { effectiveProfileColor } from "../../utils/profileColors";
+
 import { Button, ButtonLink } from "../../components/Button";
 import Dropdown from "../../components/Dropdown";
 import SearchField from "../../components/SearchField";
@@ -151,10 +151,8 @@ export default function DevelopersPage({
                     <div className={`relative mb-1.5 shrink-0 ${gridView ? "mt-1" : ""}`}>
                       <Avatar
                         name={profile.name}
-                        color={effectiveProfileColor(profile.color, profile.imageUrl)}
-                        imagePalette={profile.imagePalette}
+                        palette={profile.palette}
                         imageUrl={profile.imageUrl}
-                        useProfileColor
                         size="md"
                         className={listView ? "size-10" : "size-20"}
                       />

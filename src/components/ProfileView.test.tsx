@@ -37,7 +37,7 @@ const profile: Profile = {
   name: "Alex / One",
   role: "Developer",
   bio: "Builds useful apps.",
-  color: "mint",
+  palette: "ocean",
   createdAt: "2026-10-25",
 };
 let container: HTMLDivElement;
@@ -90,10 +90,10 @@ async function openProfile(username = profile.name, currentUser: User | null = n
 }
 
 describe("developer username links", () => {
-  it("uses the developer color combo and saves the selected color", async () => {
-    const legacyProfile = { ...profile, theme: "black" };
-    vi.mocked(repo.getProfileByName).mockResolvedValue(legacyProfile);
-    vi.mocked(repo.updateProfile).mockResolvedValue(legacyProfile);
+  it("uses the account palette and does not expose profile color controls", async () => {
+    const savedProfile = { ...profile, palette: "forest" };
+    vi.mocked(repo.getProfileByName).mockResolvedValue(savedProfile);
+    vi.mocked(repo.updateProfile).mockResolvedValue(savedProfile);
     await openProfile(profile.name, {
       id: profile.id,
       name: profile.name,
@@ -111,8 +111,8 @@ describe("developer username links", () => {
         .find((button) => button.textContent?.includes("Edit profile"))!
         .click();
     });
-    expect(container.textContent).toContain("Developer colors");
-    expect(container.textContent).toContain("Canopy");
+    expect(container.textContent).not.toContain("Developer colors");
+    expect(container.textContent).not.toContain("Tap to apply");
 
     await act(async () => {
       container
@@ -121,7 +121,7 @@ describe("developer username links", () => {
     });
     expect(repo.updateProfile).toHaveBeenCalledWith(
       profile.id,
-      { name: profile.name, fullName: profile.name, bio: profile.bio, color: profile.color },
+      { name: profile.name, fullName: profile.name, bio: profile.bio },
       profile.id,
     );
   });
@@ -257,11 +257,7 @@ describe("profile picture editor", () => {
     expect(dialog()!.querySelector("span.rounded-full")?.textContent).toBe("AO");
     expect(button("Use initials").getAttribute("aria-pressed")).toBe("true");
     await submitPhoto();
-    expect(repo.updateProfile).toHaveBeenCalledWith(
-      profile.id,
-      { imageUrl: "", imagePalette: null },
-      profile.id,
-    );
+    expect(repo.updateProfile).toHaveBeenCalledWith(profile.id, { imageUrl: "" }, profile.id);
     expect(photo()).toBeNull();
   });
 

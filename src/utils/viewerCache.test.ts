@@ -24,7 +24,7 @@ const profile: Profile = {
   name: "Alice",
   role: "Developer",
   bio: "Builds apps",
-  color: "sky",
+
   imageUrl: "https://example.com/avatar.png",
   palette: "ocean",
   appearance: "dark",

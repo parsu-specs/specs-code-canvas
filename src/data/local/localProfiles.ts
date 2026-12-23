@@ -165,6 +165,7 @@ export function createLocalProfileRepo(): ProfileRepo {
         fullName: user.fullName ?? user.name,
         role: "Guest",
         bio: "Exploring digital creations across the community.",
+        palette: "candy",
         createdAt: new Date().toISOString(),
       };
       saveProfiles([...profiles, created]);

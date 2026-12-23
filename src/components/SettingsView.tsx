@@ -203,7 +203,7 @@ export default function SettingsView({
               </p>
             )}
             <div
-              className="min-w-0 mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3 max-w-full"
+              className="min-w-0 mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 max-w-full"
               role="group"
               aria-label="Website theme"
             >
@@ -216,24 +216,23 @@ export default function SettingsView({
                     type="button"
                     onClick={() => void pickPalette(p.id)}
                     aria-pressed={active}
-                    className={`min-w-0 flex flex-wrap items-center gap-3 rounded-xl border-[3px] p-3 text-left ${active ? "border-outline bg-secondary shadow-toon-control" : "border-divider bg-surface hover:bg-background"} max-w-full`}
+                    className={`min-w-0 flex items-center gap-2 rounded-xl border-2 p-2 text-left ${active ? "border-outline bg-secondary shadow-toon-control" : "border-divider bg-surface hover:bg-background"} max-w-full`}
                   >
                     <span
-                      className="min-w-0 flex shrink-0 -space-x-1.5 max-w-full"
+                      className="min-w-0 flex shrink-0 -space-x-1 max-w-full"
                       aria-hidden="true"
                     >
-                      {p.swatches.map((hex) => (
+                      {p.swatches.slice(1, 3).map((hex) => (
                         <span
                           key={hex}
                           style={{ backgroundColor: hex }}
-                          className="h-6 w-6 rounded-full border-2 border-outline"
+                          className="h-5 w-5 rounded-full border-2 border-outline"
                         />
                       ))}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-black">{p.label}</span>
-                      <span className="block text-xs font-bold text-muted">
-                        {active ? "In use" : "Tap to apply"}
+                      <span className="block truncate text-xs font-black sm:text-sm">
+                        {p.label}
                       </span>
                     </span>
                   </Button>

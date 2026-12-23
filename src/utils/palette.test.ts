@@ -37,7 +37,7 @@ describe("palettes", () => {
     });
     expect(
       new Set(Object.values(DARK_PALETTES).map((palette) => palette.colors.background)).size,
-    ).toBe(9);
+    ).toBe(SITE_PALETTE_IDS.length);
   });
 
   it("offers a full shelf with preview swatches", () => {

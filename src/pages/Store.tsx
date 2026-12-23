@@ -407,7 +407,7 @@ export default function Store() {
                       {myProfile ? (
                         <Avatar
                           name={myProfile.name}
-                          color={myProfile.color}
+                          palette={myProfile.palette}
                           imageUrl={myProfile.imageUrl}
                           size="sm"
                           className="scale-110 md:rounded-2xl! border-0! text-xs! text-foreground md:h-5! md:w-5! md:text-[10px]!"
@@ -438,7 +438,7 @@ export default function Store() {
                   >
                     <Avatar
                       name={myProfile.name}
-                      color={myProfile.color}
+                      palette={myProfile.palette}
                       imageUrl={myProfile.imageUrl}
                       size="sm"
                       className="h-12! w-12! shrink-0 border-outline! text-base!"

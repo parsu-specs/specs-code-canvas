@@ -166,7 +166,7 @@ export default function About() {
                     >
                       <Avatar
                         name={member.name}
-                        color={member.color}
+                        palette={member.palette}
                         imageUrl={member.imageUrl}
                         size="xl"
                       />
@@ -174,7 +174,7 @@ export default function About() {
                   ) : (
                     <Avatar
                       name={member.name}
-                      color={member.color}
+                      palette={member.palette}
                       imageUrl={member.imageUrl}
                       size="xl"
                     />

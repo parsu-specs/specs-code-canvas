@@ -1,5 +1,6 @@
 import { SITE_PALETTE_IDS } from "../data/types";
 import { applyAppearance } from "./appearance";
+import { profilePaletteFor } from "./profilePalette";
 import { activeViewerId, viewerSettingKey } from "./viewerCache";
 
 export type Palette = { id: string; label: string; swatches: string[] };
@@ -35,7 +36,15 @@ const META: Record<SitePaletteId, { label: string; swatches: string[] }> = {
   honey: { label: "Honey", swatches: ["#b45309", "#fde68a", "#fbbf24", "#fcd34d", "#fff8e8"] },
 };
 
-export const PALETTES: Palette[] = SITE_PALETTE_IDS.map((id) => ({ id, ...META[id] }));
+export const PALETTES: Palette[] = SITE_PALETTE_IDS.map((id) => {
+  const colors = profilePaletteFor(id, "light");
+  return {
+    id,
+    label: META[id].label,
+    // These are the exact semantic colors used by the light runtime theme.
+    swatches: [colors.surface, colors.primary, colors.secondary, colors.accent, colors.foreground],
+  };
+});
 const DEFAULT_ID = "candy";
 const STORAGE_KEY = "cc.palette.v1";
 const isKnown = (id: string): id is SitePaletteId =>

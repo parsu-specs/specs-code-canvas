@@ -115,7 +115,7 @@ describe("appearance", () => {
     setAppearance("dark");
     expect(root.style.setProperty).toHaveBeenCalledWith("--color-background", "#0c151c");
     expect(root.style.setProperty).toHaveBeenCalledWith("--color-primary", "#7bc9e8");
-    expect(root.style.setProperty).toHaveBeenCalledWith("--color-brand-surface", "#102532");
+    expect(root.style.setProperty).toHaveBeenCalledWith("--color-brand-surface", "#121f29");
     root.dataset.palette = "forest";
     applyAppearance();
     expect(root.style.setProperty).toHaveBeenCalledWith("--color-background", "#101711");

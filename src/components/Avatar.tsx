@@ -1,5 +1,7 @@
+import { useSyncExternalStore } from "react";
 import { isSafeImageUrl } from "../utils/urls";
 import { profilePaletteFor } from "../utils/profilePalette";
+import { appearanceSnapshot, subscribeAppearance } from "../utils/appearance";
 
 type AvatarProps = {
   name: string;
@@ -32,6 +34,12 @@ export default function Avatar({
   size = "md",
   className = "",
 }: AvatarProps) {
+  const appearance = useSyncExternalStore(
+    subscribeAppearance,
+    appearanceSnapshot,
+    () => "system:light",
+  );
+  const mode = appearance.endsWith(":dark") ? "dark" : "light";
   if (imageUrl && isSafeImageUrl(imageUrl)) {
     return (
       <img
@@ -42,7 +50,7 @@ export default function Avatar({
       />
     );
   }
-  const colors = profilePaletteFor(palette);
+  const colors = profilePaletteFor(palette, mode);
   return (
     <span
       aria-hidden="true"
